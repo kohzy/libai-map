@@ -322,6 +322,11 @@
   line-height: 1.4;
 }
 
+/* The highlighted item shows focus, so the popup itself needs no ring. */
+.menu:focus-visible {
+  outline: none;
+}
+
 .switcherMenu {
   width: 340px;
 }
