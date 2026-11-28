@@ -21,6 +21,7 @@ type AppShellProps = {
 const PANEL_ID = 'journey-panel'
 const PANEL_DEFAULT = '380px'
 const SNAP_POINTS = [0.35, 0.65, 0.92]
+const MAX_FRAMED_COVER = SNAP_POINTS[1]
 
 function DesktopShell({ state, dispatch }: AppShellProps) {
   const [controller] = useState(createResizableController)
@@ -57,8 +58,7 @@ function PhoneShell({ state, dispatch }: AppShellProps) {
       <MainArea
         state={state}
         dispatch={dispatch}
-        // At the tallest snap only a sliver of map shows, so frame for the middle one.
-        mapCovered={Math.min(snapPoint, SNAP_POINTS[1])}
+        mapCovered={Math.min(snapPoint, MAX_FRAMED_COVER)}
       />
       {/* The sheet sits in the top layer, so it closes while the full-screen reader is open. */}
       <Drawer

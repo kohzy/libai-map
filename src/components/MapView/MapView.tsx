@@ -18,7 +18,6 @@ const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_API_TOKEN as string | undefined
 const MAP_STYLE = 'mapbox://styles/kohzy/ckbwr93pu1e4a1hmw0mltc38t'
 const EASE_DURATION_MS = 5000
 const ROUTE_PADDING = 64
-// Keeps the shortest hops, about 13 km, from zooming in to street level.
 const SEGMENT_MAX_ZOOM = 9
 const INTRO_DURATION_MS = 2500
 const JOURNEY_COUNTRIES = ['CN', 'KG']
@@ -82,7 +81,6 @@ type MapViewProps = {
   stop: Stop
   segment: Segment
   started: boolean
-  // Share of the map's height hidden under the phone sheet, framed around rather than behind.
   covered: number
 }
 
@@ -99,14 +97,13 @@ function paddingFor(
   }
 }
 
-// Frames the stop's segment, or the whole route before the journey starts.
-// fitBounds in mapbox-gl 1.x frames the map as if it were flat, so a tilt could push a segment's far end off screen.
-function frame(map: mapboxgl.Map, view: MapViewProps, duration: number) {
+function frameView(map: mapboxgl.Map, view: MapViewProps, duration: number) {
   const padding = paddingFor(map, view.covered)
   if (view.started)
     map.fitBounds(segmentBounds(view.segment), {
       padding,
       bearing: bearingFor(view.stop),
+      // fitBounds in mapbox-gl 1.x frames the map as if it were flat, so a tilt could push a segment's far end off screen.
       pitch: 0,
       maxZoom: SEGMENT_MAX_ZOOM,
       duration,
@@ -117,7 +114,7 @@ function frame(map: mapboxgl.Map, view: MapViewProps, duration: number) {
 function showView(map: mapboxgl.Map, view: MapViewProps) {
   const source = map.getSource('activeRoute') as GeoJSONSource
   source.setData(view.started ? view.segment : NO_SEGMENT)
-  frame(map, view, view.started ? EASE_DURATION_MS : EASE_DURATION_MS / 2)
+  frameView(map, view, view.started ? EASE_DURATION_MS : EASE_DURATION_MS / 2)
 }
 
 function drawRoute(source: GeoJSONSource): () => void {
@@ -147,7 +144,7 @@ function MapView({ stop, segment, started, covered }: MapViewProps) {
       container: containerRef.current,
       style: MAP_STYLE,
     })
-    frame(map, initial, 0)
+    frameView(map, initial, 0)
     map.addControl(new mapboxgl.NavigationControl(), 'top-right')
     let stopDrawing = () => {}
 

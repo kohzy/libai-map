@@ -76,7 +76,6 @@ export function routeBounds(): Bounds {
   return boundsOf(stops.map((stop) => stop.geometry.coordinates))
 }
 
-// Uses every arc point because long arcs follow the earth's curve and bow past their ends.
 export function segmentBounds(segment: Segment): Bounds {
   return boundsOf(segment.geometry.coordinates)
 }
@@ -85,7 +84,6 @@ export function activeSegment(index: number): Segment {
   return route.features[Math.max(0, index - 1)]
 }
 
-// Stops without their own bearing have always used this one.
 const DEFAULT_BEARING = 30
 
 export function bearingFor(stop: Stop): number {

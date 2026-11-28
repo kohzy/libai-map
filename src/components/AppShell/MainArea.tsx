@@ -11,7 +11,6 @@ const MapView = lazy(() => import('@/components/MapView/MapView'))
 type MainAreaProps = {
   state: JourneyState
   dispatch: Dispatch<JourneyAction>
-  // Share of the map's height hidden under the phone sheet.
   mapCovered?: number
 }
 
