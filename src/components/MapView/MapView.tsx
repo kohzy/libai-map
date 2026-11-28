@@ -51,8 +51,8 @@ const layers: AnyLayer[] = [
     type: 'line',
     source: 'route',
     paint: {
-      'line-width': 3,
-      'line-color': 'rgba(201, 198, 192, 0.45)',
+      'line-width': 1.5,
+      'line-color': 'rgba(243, 130, 0, 0.5)',
     },
   },
   {
