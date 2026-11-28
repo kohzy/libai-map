@@ -29,6 +29,11 @@ describe('minZoomToFill', () => {
     expect(Math.min(asia.width - width, asia.height - height)).toBeLessThan(0.5)
   })
 
+  it('stays within the zoom range mapbox-gl accepts when the map has no size', () => {
+    expect(minZoomToFill(0, 0)).toBe(-2)
+    expect(minZoomToFill(20, 20)).toBe(-2)
+  })
+
   it('lets a larger map zoom out less far', () => {
     expect(minZoomToFill(2000, 1200)).toBeGreaterThan(minZoomToFill(1000, 600))
   })
