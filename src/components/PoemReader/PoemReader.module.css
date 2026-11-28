@@ -156,6 +156,46 @@
   font-size: 13px;
 }
 
+.narration {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.narrateButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  /* Keep the 44px tap target but line the icon up with the poem's edge. */
+  margin-left: -11px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--graphite);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &[aria-busy] svg {
+    opacity: 0.6;
+  }
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .enColumn {
   flex: 0 1 40ch;
   min-width: 0;

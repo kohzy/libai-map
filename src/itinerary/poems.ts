@@ -37,7 +37,7 @@ export function poemStops(): number[] {
 }
 
 export function poemInfo(stop: Stop): string {
-  return `${stop.properties.year} in ${placeName(stop)}, stop ${stopNumber(stop)}, age ${age(stop)}`
+  return `${stop.properties.year} in ${placeName(stop)}, stop ${stopNumber(stop)}`
 }
 
 export type DecadeGroup = { label: string; indices: number[] }
