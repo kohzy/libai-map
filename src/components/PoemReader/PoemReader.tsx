@@ -1,15 +1,20 @@
+import { createMenuController, MenuTrigger } from '@ui-sdk/react/menu'
 import { useEffect, useRef, useState } from 'react'
-import type { KeyboardEvent, PointerEvent } from 'react'
+import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react'
 import ChevronIcon from '@/components/Icon/ChevronIcon'
+import CloseIcon from '@/components/Icon/CloseIcon'
 import SpeakerIcon from '@/components/Icon/SpeakerIcon'
 import StopIcon from '@/components/Icon/StopIcon'
 import { matchesQuery } from '@/hooks/useMediaQuery'
 import type { Stop } from '@/itinerary'
 import { groupOf } from '@/itinerary/poems'
-import type { PoemLanguage } from '@/itinerary/poems'
+import { lineGroup, translationsOf } from '@/itinerary/translations'
 import { useNarration } from '@/narration/useNarration'
 import type { NarrationNotice } from '@/narration/useNarration'
+import LineComparison from './LineComparison'
+import LineMenu from './LineMenu'
 import styles from './PoemReader.module.css'
+import TranslationSwitcher from './TranslationSwitcher'
 
 type PoemReaderProps = {
   stop: Stop
@@ -19,12 +24,17 @@ type PoemReaderProps = {
 }
 
 const VISIBLE_ZH_LINES = 4
+const COPIED_MS = 900
 
 const NOTICES: Record<NarrationNotice, string> = {
   started: 'Narration started',
   stopped: 'Narration stopped',
   finished: 'Narration finished',
   unavailable: 'Narration isn’t available in this browser',
+}
+
+function menuOpenIn(el: Element) {
+  return Boolean(el.querySelector('[data-slot="menu-content"][data-open]'))
 }
 
 function prefersReducedMotion() {
@@ -54,7 +64,13 @@ function PoemReader({ stop, onPrev, onNext, onClose }: PoemReaderProps) {
   }, [])
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Escape') {
+    // An open menu or comparison takes Escape first; the menus close themselves
+    // from a document listener, so the reader also stays open while one is open.
+    if (
+      event.key === 'Escape' &&
+      !event.defaultPrevented &&
+      !menuOpenIn(event.currentTarget)
+    ) {
       event.preventDefault()
       onClose()
     }
@@ -86,18 +102,7 @@ function PoemReader({ stop, onPrev, onNext, onClose }: PoemReaderProps) {
         </button>
         <span className={styles.spacer} />
         <button type="button" className={styles.closeButton} onClick={onClose}>
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
+          <CloseIcon />
           Close
         </button>
       </div>
@@ -109,23 +114,49 @@ function PoemReader({ stop, onPrev, onNext, onClose }: PoemReaderProps) {
 function PoemBody({ stop }: { stop: Stop }) {
   const p = stop.properties
   const zh = p['poem-notable-zh-cn'] ?? []
-  const en = p['poem-trans-hajin-en'] ?? []
+  const translations = translationsOf(stop)
+
+  // Every poem starts on Ha Jin, the first translation; the choice lasts only while it's open.
+  const [translationId, setTranslationId] = useState(translations[0]?.id)
+  const translation =
+    translations.find((t) => t.id === translationId) ?? translations[0]
+  const en = translation?.lines ?? []
 
   const [hoverGroup, setHoverGroup] = useState<number | null>(null)
   const [focusGroup, setFocusGroup] = useState<number | null>(null)
   const [tapGroup, setTapGroup] = useState<number | null>(null)
+  // The English line whose menu is open, and the line being compared.
+  const [menuLine, setMenuLine] = useState<number | null>(null)
+  const [compareLine, setCompareLine] = useState<number | null>(null)
+  const [copied, setCopied] = useState(false)
+  const [notice, setNotice] = useState<string | null>(null)
+  // The English lines fade in when the reader switches versions, not on first open.
+  const [swapped, setSwapped] = useState(false)
+  const [lineMenu] = useState(() => createMenuController<number>())
+
   const narration = useNarration(stop)
   const narrating =
     narration.status === 'loading' || narration.status === 'playing'
   const narrationGroup =
     narration.line === null ? null : groupOf(stop, 'zh', narration.line)
-  // A hover or keyboard focus overrides narration while it lasts; a tapped pairing does not.
-  const shown = hoverGroup ?? focusGroup ?? narrationGroup ?? tapGroup
+  const enGroup = (line: number) => lineGroup(stop, translation, line)
+  const pinnedLine = menuLine ?? compareLine
+  const pinnedGroup = pinnedLine === null ? null : enGroup(pinnedLine)
+  // Hover and keyboard focus override everything while they last. A line with its
+  // menu or comparison open comes next, then narration, then a tapped Chinese line.
+  const shown =
+    hoverGroup ?? focusGroup ?? pinnedGroup ?? narrationGroup ?? tapGroup
 
   const zhColumn = useRef<HTMLDivElement>(null)
   const zhLines = useRef<(HTMLParagraphElement | null)[]>([])
+  const enLines = useRef<(HTMLButtonElement | null)[]>([])
   // Lines are focusable, so a mouse click also focuses one.
   const pointerFocus = useRef(false)
+  // Focus coming back to a line from its menu doesn't pair the line again.
+  const menuReturn = useRef(false)
+  const copiedTimer = useRef(0)
+
+  useEffect(() => () => clearTimeout(copiedTimer.current), [])
 
   // Follow narration by scrolling only the Chinese column sideways. scrollIntoView
   // would also scroll the reader, pulling phones back up on every line.
@@ -153,37 +184,56 @@ function PoemBody({ stop }: { stop: Stop }) {
     })
   }
 
-  const lineProps = (lang: PoemLanguage, line: number) => {
-    const group = groupOf(stop, lang, line)
+  const pairingProps = (group: number, reveal: boolean) => ({
+    'data-line': '',
+    'data-paired': shown === group || undefined,
+    'data-dimmed': (shown !== null && shown !== group) || undefined,
+    onPointerEnter: (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return
+      setHoverGroup(group)
+      if (reveal) revealZh(group)
+    },
+    onPointerLeave: (event: PointerEvent) => {
+      if (event.pointerType !== 'touch') setHoverGroup(null)
+    },
+    onPointerDown: () => {
+      pointerFocus.current = true
+    },
+    onFocus: () => {
+      const fromPointer = pointerFocus.current
+      pointerFocus.current = false
+      if (menuReturn.current) {
+        menuReturn.current = false
+        return
+      }
+      if (fromPointer && narrating) return
+      setFocusGroup(group)
+      if (reveal) revealZh(group)
+    },
+    onBlur: () => setFocusGroup(null),
+  })
+
+  const zhLineProps = (line: number) => {
+    const group = groupOf(stop, 'zh', line)
     return {
+      ...pairingProps(group, false),
       tabIndex: 0,
-      'data-paired': shown === group || undefined,
-      'data-dimmed': (shown !== null && shown !== group) || undefined,
-      onPointerEnter: (event: PointerEvent) => {
-        if (event.pointerType === 'touch') return
-        setHoverGroup(group)
-        if (lang === 'en') revealZh(group)
-      },
-      onPointerLeave: (event: PointerEvent) => {
-        if (event.pointerType !== 'touch') setHoverGroup(null)
-      },
-      onPointerDown: () => {
-        pointerFocus.current = true
-      },
       onPointerUp: (event: PointerEvent) => {
         pointerFocus.current = false
         if (event.pointerType === 'touch')
           setTapGroup((current) => (current === group ? null : group))
       },
-      onFocus: () => {
-        const fromPointer = pointerFocus.current
-        pointerFocus.current = false
-        if (fromPointer && narrating) return
-        setFocusGroup(group)
-        if (lang === 'en') revealZh(group)
-      },
-      onBlur: () => setFocusGroup(null),
     }
+  }
+
+  const openLineMenuAt = (
+    event: MouseEvent<HTMLButtonElement>,
+    line: number
+  ) => {
+    event.preventDefault()
+    const el = event.currentTarget
+    el.focus()
+    lineMenu.open({ payload: line, anchor: el })
   }
 
   const clearTapOutsideLines = (event: PointerEvent) => {
@@ -194,15 +244,91 @@ function PoemBody({ stop }: { stop: Stop }) {
       setTapGroup(null)
   }
 
+  const lastMenuLine = useRef<number | null>(null)
+
+  const onLineMenuOpenChange = (open: boolean) => {
+    if (open) {
+      lastMenuLine.current = lineMenu.getPayload() ?? null
+      setMenuLine(lastMenuLine.current)
+      return
+    }
+    setMenuLine(null)
+    setCopied(false)
+    clearTimeout(copiedTimer.current)
+    menuReturn.current = true
+    requestAnimationFrame(() => {
+      menuReturn.current = false
+    })
+  }
+
+  // When closing leaves focus on nothing, as after a pointer pick, put it back on the line.
+  const onLineMenuClosed = () => {
+    const line = lastMenuLine.current
+    const active = document.activeElement
+    if (line === null || (active && active !== document.body)) return
+    menuReturn.current = true
+    enLines.current[line]?.focus()
+    menuReturn.current = false
+  }
+
+  const copyLine = (line: number) => {
+    const text = en[line]
+    const fail = () => setNotice('Copying isn’t available here')
+    try {
+      navigator.clipboard.writeText(text).then(() => {
+        setCopied(true)
+        setNotice('Line copied')
+        copiedTimer.current = window.setTimeout(
+          () => lineMenu.close(),
+          COPIED_MS
+        )
+      }, fail)
+    } catch {
+      fail()
+    }
+  }
+
+  const closeCompare = () => {
+    const line = compareLine
+    setCompareLine(null)
+    if (line !== null) enLines.current[line]?.focus()
+  }
+
+  const chooseTranslation = (id: string) => {
+    const next = translations.find((t) => t.id === id)
+    if (!next || next.id === translation.id) return
+    setTranslationId(id)
+    setSwapped(true)
+    setCompareLine(null)
+    setHoverGroup(null)
+    setNotice(`Now reading ${next.translator}`)
+  }
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || event.defaultPrevented) return
+    if (menuOpenIn(event.currentTarget)) return
+    if (compareLine !== null) {
+      event.preventDefault()
+      closeCompare()
+    }
+  }
+
   const moreLines = zh.length - VISIBLE_ZH_LINES
 
   const toggleNarration = () => {
     setTapGroup(null)
+    setNotice(null)
     narration.toggle()
   }
 
+  const status = notice ?? (narration.notice ? NOTICES[narration.notice] : '')
+
   return (
-    <div className={styles.scroll} onPointerDown={clearTapOutsideLines}>
+    <div
+      className={styles.scroll}
+      onPointerDown={clearTapOutsideLines}
+      onKeyDown={onKeyDown}
+    >
       <div className={styles.body}>
         <div className={styles.columns}>
           <div className={styles.zhColumn}>
@@ -223,9 +349,8 @@ function PoemBody({ stop }: { stop: Stop }) {
                   ref={(el) => {
                     zhLines.current[i] = el
                   }}
-                  data-line=""
                   className={styles.zhLine}
-                  {...lineProps('zh', i)}
+                  {...zhLineProps(i)}
                 >
                   {text}
                 </p>
@@ -251,31 +376,74 @@ function PoemBody({ stop }: { stop: Stop }) {
               <p
                 role="status"
                 className={
-                  narration.notice === 'unavailable'
+                  !notice && narration.notice === 'unavailable'
                     ? styles.hint
                     : styles.visuallyHidden
                 }
               >
-                {narration.notice && NOTICES[narration.notice]}
+                {status}
               </p>
             </div>
           </div>
 
           <div className={styles.enColumn}>
-            <h2 className={styles.enTitle}>{p['poem-trans-title-hajin-en']}</h2>
-            <div className={styles.enLines}>
+            <h2 className={styles.enTitle}>{translation?.title}</h2>
+            <div
+              key={translation?.id}
+              className={styles.enLines}
+              data-swapped={swapped || undefined}
+            >
               {en.map((text, i) => (
-                <p
-                  key={`${i}:${text}`}
-                  data-line=""
-                  className={styles.enLine}
-                  {...lineProps('en', i)}
-                >
-                  {text}
-                </p>
+                <div key={`${i}:${text}`} className={styles.enLineWrap}>
+                  <MenuTrigger
+                    controller={lineMenu}
+                    payload={i}
+                    ref={(el: HTMLButtonElement | null) => {
+                      enLines.current[i] = el
+                    }}
+                    className={styles.enLine}
+                    {...pairingProps(enGroup(i), true)}
+                    onContextMenu={(event: MouseEvent<HTMLButtonElement>) =>
+                      openLineMenuAt(event, i)
+                    }
+                    onPointerDown={(event: PointerEvent<HTMLButtonElement>) => {
+                      // Focus the line first so closing the menu returns focus to it.
+                      pointerFocus.current = true
+                      event.currentTarget.focus()
+                    }}
+                  >
+                    {text}
+                  </MenuTrigger>
+                  {compareLine === i && (
+                    <LineComparison
+                      stop={stop}
+                      group={enGroup(i)}
+                      current={translation}
+                      translations={translations}
+                      onClose={closeCompare}
+                    />
+                  )}
+                </div>
               ))}
             </div>
-            <p className={styles.credit}>Translated by Ha Jin</p>
+            <TranslationSwitcher
+              translations={translations}
+              current={translation}
+              onChange={chooseTranslation}
+            />
+            <LineMenu
+              controller={lineMenu}
+              otherVersions={translations.length - 1}
+              copied={copied}
+              onOpenChange={onLineMenuOpenChange}
+              onClosed={onLineMenuClosed}
+              onPayloadChange={(line) => {
+                lastMenuLine.current = line
+                setMenuLine(line)
+              }}
+              onCompare={setCompareLine}
+              onCopy={copyLine}
+            />
           </div>
         </div>
       </div>

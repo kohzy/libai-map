@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest'
 import alternates from '@/data/translations.json'
 import { stops } from './index'
 import { groupOf } from './poems'
-import { HA_JIN_SOURCE, lineGroup, linesInGroup, translationsOf } from './translations'
+import {
+  HA_JIN_SOURCE,
+  lineGroup,
+  linesInGroup,
+  translationsOf,
+} from './translations'
 
 const stopByZhTitle = (title: string) =>
   stops.find((s) => s.properties['poem-notable-title-zh-cn'] === title)
