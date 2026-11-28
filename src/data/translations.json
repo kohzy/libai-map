@@ -1,0 +1,37 @@
+{
+  "静夜思": [
+    {
+      "id": "xu-yuanchong",
+      "translator": "Xu Yuanchong",
+      "title": "A Tranquil Night",
+      "lines": [
+        "A bed, I see a silver light,",
+        "I wonder if it’s frost aground.",
+        "Looking up, I find the moon bright,",
+        "Bowing, in homesickness I’m drowned"
+      ]
+    },
+    {
+      "id": "obata-moon-shines-everywhere",
+      "translator": "Shigeyoshi Obata",
+      "title": "The Moon Shines Everywhere",
+      "lines": [
+        "Seeing the moon before my couch so bright,",
+        "I thought hoar frost had fallen from the night.",
+        "On her clear face I gaze with lifted eyes:",
+        "Then hide them full of Youth’s sweet memories"
+      ]
+    },
+    {
+      "id": "obata-on-a-quiet-night",
+      "translator": "Shigeyoshi Obata",
+      "title": "On a Quiet Night",
+      "lines": [
+        "I saw the moonlight before my couch,",
+        "And wondered if it were not the frost on the ground.",
+        "I raised my head and looked out on the mountain moon;",
+        "I bowed my head and thought of my far-off home."
+      ]
+    }
+  ]
+}

@@ -29,3 +29,15 @@ The following custom `properties` are included in the GeoJSON data:
 * `poem-notable-title-zh-cn`
 * `poem-trans-hajin-en`
 * `poem-trans-title-hajin-en`
+
+---
+
+## Other translations
+`translations.json` holds English translations of the poems by translators other than Ha Jin. They are not from the book. The poem reader lists Ha Jin's translation first and these after it.
+* Each key is a poem's Chinese title, matching `poem-notable-title-zh-cn` in `libai-stop.json`.
+* Each value is a list of translations with these fields:
+  * `id`: a unique, stable id for the translation
+  * `translator`: the translator's name
+  * `title`: the translation's English title
+  * `lines`: the English lines, one per Chinese line, in order
+  * `source` (optional): the book and year the translation comes from
