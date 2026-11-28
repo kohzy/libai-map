@@ -2,10 +2,17 @@ import type { Dispatch } from 'react'
 import PanelScroll from '@/components/PanelScroll/PanelScroll'
 import { stops } from '@/itinerary'
 import { poemInfo, poemStops } from '@/itinerary/poems'
+import { translationsOf } from '@/itinerary/translations'
 import type { JourneyAction, JourneyState } from '@/journey/useJourney'
 import styles from './PoemsTab.module.css'
 
 const POEM_STOPS = poemStops()
+
+function rowInfo(i: number) {
+  const count = translationsOf(stops[i]).length
+  const info = poemInfo(stops[i])
+  return count > 1 ? `${info}, ${count} translations` : info
+}
 
 type PoemsTabProps = {
   state: JourneyState
@@ -35,7 +42,7 @@ function PoemsTab({ state, dispatch }: PoemsTabProps) {
                   <span lang="zh-Hans" className={styles.zh}>
                     {p['poem-notable-title-zh-cn']}
                   </span>
-                  <span className={styles.info}>{poemInfo(stops[i])}</span>
+                  <span className={styles.info}>{rowInfo(i)}</span>
                 </button>
               </li>
             )
