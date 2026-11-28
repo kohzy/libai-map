@@ -4,20 +4,26 @@ import 'mapbox-gl/dist/mapbox-gl.css'
 import { useEffect, useRef } from 'react'
 import { matchesQuery } from '@/hooks/useMediaQuery'
 import {
-  cameraFor,
+  bearingFor,
   route,
   routeBounds,
   routeUpTo,
+  segmentBounds,
   stopCollection,
 } from '@/itinerary'
 import type { Segment, Stop } from '@/itinerary'
 import styles from './MapView.module.css'
+import { useStopTooltip } from './StopTooltip'
+import { minZoomToFill } from './zoomLimit'
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_API_TOKEN as string | undefined
 const MAP_STYLE = 'mapbox://styles/kohzy/ckbwr93pu1e4a1hmw0mltc38t'
 const EASE_DURATION_MS = 5000
 const ROUTE_PADDING = 64
+const SEGMENT_MAX_ZOOM = 9
 const INTRO_DURATION_MS = 2500
+// The embassy-15 flag drawn at icon-size 1.5.
+const FLAG_SIZE_PX = 22
 const JOURNEY_COUNTRIES = ['CN', 'KG']
 const NO_SEGMENT: GeoJSON.FeatureCollection = {
   type: 'FeatureCollection',
@@ -79,22 +85,40 @@ type MapViewProps = {
   stop: Stop
   segment: Segment
   started: boolean
+  covered: number
+}
+
+function paddingFor(
+  map: mapboxgl.Map,
+  covered: number
+): mapboxgl.PaddingOptions {
+  const hidden = covered * map.getContainer().clientHeight
+  return {
+    top: ROUTE_PADDING,
+    right: ROUTE_PADDING,
+    bottom: ROUTE_PADDING + hidden,
+    left: ROUTE_PADDING,
+  }
+}
+
+function frameView(map: mapboxgl.Map, view: MapViewProps, duration: number) {
+  const padding = paddingFor(map, view.covered)
+  if (view.started)
+    map.fitBounds(segmentBounds(view.segment), {
+      padding,
+      bearing: bearingFor(view.stop),
+      // fitBounds in mapbox-gl 1.x frames the map as if it were flat, so a tilt could push a segment's far end off screen.
+      pitch: 0,
+      maxZoom: SEGMENT_MAX_ZOOM,
+      duration,
+    })
+  else map.fitBounds(routeBounds(), { padding, bearing: 0, pitch: 0, duration })
 }
 
 function showView(map: mapboxgl.Map, view: MapViewProps) {
   const source = map.getSource('activeRoute') as GeoJSONSource
-  if (view.started) {
-    source.setData(view.segment)
-    map.easeTo({ ...cameraFor(view.stop), duration: EASE_DURATION_MS })
-  } else {
-    source.setData(NO_SEGMENT)
-    map.fitBounds(routeBounds(), {
-      padding: ROUTE_PADDING,
-      bearing: 0,
-      pitch: 0,
-      duration: EASE_DURATION_MS / 2,
-    })
-  }
+  source.setData(view.started ? view.segment : NO_SEGMENT)
+  frameView(map, view, view.started ? EASE_DURATION_MS : EASE_DURATION_MS / 2)
 }
 
 function drawRoute(source: GeoJSONSource): () => void {
@@ -109,28 +133,68 @@ function drawRoute(source: GeoJSONSource): () => void {
   return () => cancelAnimationFrame(frame)
 }
 
-function MapView({ stop, segment, started }: MapViewProps) {
+function showStopTitles(
+  map: mapboxgl.Map,
+  tooltip: Pick<ReturnType<typeof useStopTooltip>, 'show' | 'hide'>,
+  wrapper: HTMLElement
+) {
+  let hovered: string | null = null
+  let position: mapboxgl.LngLatLike = [0, 0]
+  const flag = {
+    getBoundingClientRect: () => {
+      const point = map.project(position)
+      const canvas = map.getCanvas().getBoundingClientRect()
+      return {
+        x: canvas.left + point.x - FLAG_SIZE_PX / 2,
+        y: canvas.top + point.y - FLAG_SIZE_PX / 2,
+        width: FLAG_SIZE_PX,
+        height: FLAG_SIZE_PX,
+      }
+    },
+  }
+  const hide = () => {
+    hovered = null
+    wrapper.removeAttribute('data-over-stop')
+    tooltip.hide()
+  }
+
+  map.on('mousemove', 'points', (event) => {
+    const feature = event.features?.[0]
+    const title = feature?.properties?.title as string | undefined
+    if (!feature || !title || title === hovered) return
+    hovered = title
+    position = (feature.geometry as GeoJSON.Point).coordinates as [
+      number,
+      number,
+    ]
+    wrapper.setAttribute('data-over-stop', '')
+    tooltip.show(title, flag)
+  })
+  map.on('mouseleave', 'points', hide)
+  map.on('movestart', hide)
+}
+
+function MapView({ stop, segment, started, covered }: MapViewProps) {
   const wrapperRef = useRef<HTMLDivElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<mapboxgl.Map | null>(null)
-  const latestRef = useRef<MapViewProps>({ stop, segment, started })
+  const latestRef = useRef<MapViewProps>({ stop, segment, started, covered })
+  const { tooltip, show, hide } = useStopTooltip()
 
   useEffect(() => {
     if (!MAPBOX_TOKEN || !containerRef.current || !wrapperRef.current) return
 
     mapboxgl.accessToken = MAPBOX_TOKEN
     const initial = latestRef.current
-    const camera = cameraFor(initial.stop)
     const map = new mapboxgl.Map({
       container: containerRef.current,
       style: MAP_STYLE,
-      ...(initial.started
-        ? { center: camera.center, zoom: camera.zoom }
-        : {
-            bounds: routeBounds(),
-            fitBoundsOptions: { padding: ROUTE_PADDING },
-          }),
+      minZoom: minZoomToFill(
+        containerRef.current.clientWidth,
+        containerRef.current.clientHeight
+      ),
     })
+    frameView(map, initial, 0)
     map.addControl(new mapboxgl.NavigationControl(), 'top-right')
     let stopDrawing = () => {}
 
@@ -151,17 +215,27 @@ function MapView({ stop, segment, started }: MapViewProps) {
       })
       layers.forEach((layer) => map.addLayer(layer))
       mapRef.current = map
+      if (wrapperRef.current)
+        showStopTitles(map, { show, hide }, wrapperRef.current)
       if (animate)
         stopDrawing = drawRoute(map.getSource('route') as GeoJSONSource)
 
       // A step, or a return home, taken while the style was loading has to be applied now.
       const latest = latestRef.current
-      if (latest.stop !== initial.stop || latest.started !== initial.started)
+      if (
+        latest.stop !== initial.stop ||
+        latest.started !== initial.started ||
+        latest.covered !== initial.covered
+      )
         showView(map, latest)
     })
 
     // mapbox-gl 1.x only follows window resizes; the panel and the reader also change this pane's size.
-    const observer = new ResizeObserver(() => map.resize())
+    const observer = new ResizeObserver(() => {
+      map.resize()
+      const { clientWidth, clientHeight } = map.getContainer()
+      map.setMinZoom(minZoomToFill(clientWidth, clientHeight))
+    })
     observer.observe(wrapperRef.current)
 
     return () => {
@@ -170,14 +244,14 @@ function MapView({ stop, segment, started }: MapViewProps) {
       mapRef.current = null
       map.remove()
     }
-  }, [])
+  }, [show, hide])
 
   useEffect(() => {
-    latestRef.current = { stop, segment, started }
+    latestRef.current = { stop, segment, started, covered }
     const map = mapRef.current
     if (!map) return
-    showView(map, { stop, segment, started })
-  }, [stop, segment, started])
+    showView(map, { stop, segment, started, covered })
+  }, [stop, segment, started, covered])
 
   if (!MAPBOX_TOKEN) {
     return (
@@ -193,6 +267,7 @@ function MapView({ stop, segment, started }: MapViewProps) {
   return (
     <div ref={wrapperRef} className={styles.wrapper}>
       <div ref={containerRef} className={styles.map} />
+      {tooltip}
     </div>
   )
 }

@@ -11,9 +11,10 @@ const MapView = lazy(() => import('@/components/MapView/MapView'))
 type MainAreaProps = {
   state: JourneyState
   dispatch: Dispatch<JourneyAction>
+  mapCovered?: number
 }
 
-function MainArea({ state, dispatch }: MainAreaProps) {
+function MainArea({ state, dispatch, mapCovered = 0 }: MainAreaProps) {
   const stop = stops[state.index]
   return (
     <main className={styles.main}>
@@ -28,6 +29,7 @@ function MainArea({ state, dispatch }: MainAreaProps) {
               stop={stop}
               segment={activeSegment(state.index)}
               started={state.started}
+              covered={mapCovered}
             />
           </Suspense>
         </MapErrorBoundary>

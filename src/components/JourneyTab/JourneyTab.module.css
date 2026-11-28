@@ -2,17 +2,6 @@
   padding: 4px 12px 24px;
 }
 
-.decade {
-  margin-top: 14px;
-}
-
-.decadeLabel {
-  margin: 0 12px 4px;
-  color: var(--secondary);
-  font-size: 13px;
-  font-weight: 500;
-}
-
 .rows {
   margin: 0;
   padding: 0;

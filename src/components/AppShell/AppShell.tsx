@@ -21,6 +21,7 @@ type AppShellProps = {
 const PANEL_ID = 'journey-panel'
 const PANEL_DEFAULT = '380px'
 const SNAP_POINTS = [0.35, 0.65, 0.92]
+const MAX_FRAMED_COVER = SNAP_POINTS[1]
 
 function DesktopShell({ state, dispatch }: AppShellProps) {
   const [controller] = useState(createResizableController)
@@ -54,7 +55,11 @@ function PhoneShell({ state, dispatch }: AppShellProps) {
   const [snapPoint, setSnapPoint] = useState(SNAP_POINTS[1])
   return (
     <div className={styles.phone}>
-      <MainArea state={state} dispatch={dispatch} />
+      <MainArea
+        state={state}
+        dispatch={dispatch}
+        mapCovered={Math.min(snapPoint, MAX_FRAMED_COVER)}
+      />
       {/* The sheet sits in the top layer, so it closes while the full-screen reader is open. */}
       <Drawer
         open={!state.poemOpen}

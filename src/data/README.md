@@ -16,8 +16,8 @@
 ## Data Spec
 The specific `coordinates` in the GeoJSON data:
 * The long lat data was collected primarily from Wikipedia ([e.g. Suyab](https://tools.wmflabs.org/geohack/geohack.php?pagename=Suyab&params=42_48_18.8_N_75_11_59.6_E_type:landmark)), in [Decimal Degrees](https://en.wikipedia.org/wiki/Decimal_degrees)
-* `mapbox_bearing`
-* `mapbox_pitch`
+* `mapbox_bearing`: the map's rotation when this stop is shown. Defaults to 30.
+* `mapbox_pitch` and `mapbox_zoom`: no longer used. The map now fits each journey segment flat, at whatever zoom shows both ends.
 
 The following custom `properties` are included in the GeoJSON data:
 * `historic-name`: This documents the historic name of the location, during the time of Li Bai. I mostly use the name presented by Ha Jin in the book.
