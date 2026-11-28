@@ -6,6 +6,7 @@ import {
   TabsTab,
 } from '@ui-sdk/react/tabs'
 import type { Dispatch } from 'react'
+import LiBaiMark from '@/components/Icon/LiBaiMark'
 import AboutTab from '@/components/AboutTab/AboutTab'
 import JourneyTab from '@/components/JourneyTab/JourneyTab'
 import PoemsTab from '@/components/PoemsTab/PoemsTab'
@@ -29,21 +30,24 @@ function PanelContent({ state, dispatch, compact = false }: PanelContentProps) {
   return (
     <div className={styles.panel}>
       <header className={compact ? styles.headerCompact : styles.header}>
-        <h1 className={compact ? styles.titleCompact : styles.title}>
-          <button
-            type="button"
-            className={styles.home}
-            title="Back to the start of the journey"
-            onClick={() => dispatch({ type: 'goHome' })}
-          >
-            {site.title}
-          </button>
-        </h1>
-        {!compact && (
-          <p className={styles.subtitle}>
-            Li Bai, 701 to 762, from Ha Jin's <em>The Banished Immortal</em>
-          </p>
-        )}
+        <LiBaiMark height={compact ? 34 : 80} />
+        <div className={styles.heading}>
+          <h1 className={compact ? styles.titleCompact : styles.title}>
+            <button
+              type="button"
+              className={styles.home}
+              title="Back to the start of the journey"
+              onClick={() => dispatch({ type: 'goHome' })}
+            >
+              {site.title}
+            </button>
+          </h1>
+          {!compact && (
+            <p className={styles.subtitle}>
+              Li Bai, 701 to 762, from Ha Jin's <em>The Banished Immortal</em>
+            </p>
+          )}
+        </div>
       </header>
 
       <Tabs
