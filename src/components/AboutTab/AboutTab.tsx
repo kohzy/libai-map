@@ -66,11 +66,7 @@ function AboutTab() {
           </Section>
           <Section value="maker" title="Who made it">
             <p>
-              <a href="https://www.kohzy.com" target="_blank" rel="noopener noreferrer">Kohzy</a> is an artist and a translator. Having enjoyed the book and Ha Jin's translations, Kohzy personally mapped the 39 stops.
-            </p>
-            <p>
-              The stop data is available on{' '}
-              <a href="https://github.com/kohzy/libai-map">GitHub</a>.
+              <a href="https://www.zkui.art/" target="_blank" rel="noopener noreferrer">Z.Kui</a> is an artist and a translator. Having enjoyed the book and Ha Jin's translations, Z. personally mapped the 39 stops.
             </p>
           </Section>
           <Section value="colophon" title="Colophon">
