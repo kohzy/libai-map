@@ -26,8 +26,8 @@ describe('placeName and poemInfo', () => {
     expect(placeName(stops[3])).toBe('Whitewater Temple')
   })
 
-  it('describes a poem by year, place, stop and age', () => {
-    expect(poemInfo(stops[13])).toBe('726 in Yangzhou, stop 14, age 25')
+  it('describes a poem by year, place and stop', () => {
+    expect(poemInfo(stops[13])).toBe('726 in Yangzhou, stop 14')
     expect(age(stops[0])).toBe(0)
   })
 })
