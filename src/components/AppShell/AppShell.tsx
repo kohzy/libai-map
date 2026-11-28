@@ -54,7 +54,12 @@ function PhoneShell({ state, dispatch }: AppShellProps) {
   const [snapPoint, setSnapPoint] = useState(SNAP_POINTS[1])
   return (
     <div className={styles.phone}>
-      <MainArea state={state} dispatch={dispatch} />
+      <MainArea
+        state={state}
+        dispatch={dispatch}
+        // At the tallest snap only a sliver of map shows, so frame for the middle one.
+        mapCovered={Math.min(snapPoint, SNAP_POINTS[1])}
+      />
       {/* The sheet sits in the top layer, so it closes while the full-screen reader is open. */}
       <Drawer
         open={!state.poemOpen}

@@ -21,6 +21,7 @@ function buildArc(origin: number[], destination: number[]): Segment {
       along(straight, i, { units: 'miles' }).geometry.coordinates
     )
   }
+  coordinates.push(destination)
   return lineString(coordinates)
 }
 
@@ -60,37 +61,35 @@ export function routeUpTo(fraction: number): Route {
   return { type: 'FeatureCollection', features }
 }
 
-export function routeBounds(): [[number, number], [number, number]] {
-  const lons = stops.map((stop) => stop.geometry.coordinates[0])
-  const lats = stops.map((stop) => stop.geometry.coordinates[1])
+type Bounds = [[number, number], [number, number]]
+
+function boundsOf(points: number[][]): Bounds {
+  const lons = points.map((point) => point[0])
+  const lats = points.map((point) => point[1])
   return [
     [Math.min(...lons), Math.min(...lats)],
     [Math.max(...lons), Math.max(...lats)],
   ]
 }
 
+export function routeBounds(): Bounds {
+  return boundsOf(stops.map((stop) => stop.geometry.coordinates))
+}
+
+// Uses every arc point because long arcs follow the earth's curve and bow past their ends.
+export function segmentBounds(segment: Segment): Bounds {
+  return boundsOf(segment.geometry.coordinates)
+}
+
 export function activeSegment(index: number): Segment {
   return route.features[Math.max(0, index - 1)]
 }
 
-export type Camera = {
-  center: [number, number]
-  zoom: number
-  bearing: number
-  pitch: number
-}
+// Stops without their own bearing have always used this one.
+const DEFAULT_BEARING = 30
 
-// Stops without their own camera values have always used these.
-const DEFAULT_CAMERA = { zoom: 10, bearing: 30, pitch: 0 }
-
-export function cameraFor(stop: Stop): Camera {
-  const { mapbox_zoom, mapbox_bearing, mapbox_pitch } = stop.properties
-  return {
-    center: stop.geometry.coordinates as [number, number],
-    zoom: mapbox_zoom ?? DEFAULT_CAMERA.zoom,
-    bearing: mapbox_bearing ?? DEFAULT_CAMERA.bearing,
-    pitch: mapbox_pitch ?? DEFAULT_CAMERA.pitch,
-  }
+export function bearingFor(stop: Stop): number {
+  return stop.properties.mapbox_bearing ?? DEFAULT_BEARING
 }
 
 export function step(index: number, action: StepAction): number {

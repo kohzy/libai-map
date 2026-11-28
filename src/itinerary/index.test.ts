@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
   activeSegment,
-  cameraFor,
+  bearingFor,
   route,
   routeBounds,
   routeUpTo,
+  segmentBounds,
   step,
   stops,
 } from './index'
@@ -46,39 +47,58 @@ describe('route', () => {
     expect(route.features).toHaveLength(38)
   })
 
-  it('starts each arc at its origin stop and ends near its destination', () => {
+  it('starts each arc at its origin stop and ends at its destination', () => {
     route.features.forEach((segment, n) => {
       const coords = segment.geometry.coordinates
-      const origin = stops[n].geometry.coordinates
-      const destination = stops[n + 1].geometry.coordinates
-      expect(coords[0]).toEqual(origin)
-      const end = coords[coords.length - 1]
-      expect(end[0]).toBeCloseTo(destination[0], 0)
-      expect(end[1]).toBeCloseTo(destination[1], 0)
+      expect(coords[0]).toEqual(stops[n].geometry.coordinates)
+      expect(coords[coords.length - 1]).toEqual(
+        stops[n + 1].geometry.coordinates
+      )
     })
   })
 })
 
-describe('cameraFor', () => {
-  it("uses the stop's own camera values when present", () => {
-    expect(cameraFor(stops[0])).toEqual({
-      center: stops[0].geometry.coordinates,
-      zoom: 5,
-      bearing: 27,
-      pitch: 20,
+describe('bearingFor', () => {
+  it("uses the stop's own bearing when present", () => {
+    expect(bearingFor(stops[0])).toBe(27)
+  })
+
+  it('falls back to a bearing of 30 like the original map', () => {
+    expect(stops[20].properties.mapbox_bearing).toBeUndefined()
+    expect(bearingFor(stops[20])).toBe(30)
+  })
+})
+
+describe('segmentBounds', () => {
+  const contains = (
+    [[west, south], [east, north]]: [[number, number], [number, number]],
+    [lon, lat]: number[]
+  ) => lon >= west && lon <= east && lat >= south && lat <= north
+
+  it('frames both ends of the segment shown at every stop', () => {
+    stops.forEach((stop, n) => {
+      const bounds = segmentBounds(activeSegment(n))
+      const from = n === 0 ? stop : stops[n - 1]
+      const to = n === 0 ? stops[1] : stop
+      expect(contains(bounds, from.geometry.coordinates), `stop ${n}`).toBe(
+        true
+      )
+      expect(contains(bounds, to.geometry.coordinates), `stop ${n}`).toBe(true)
     })
   })
 
-  it('falls back to zoom 10, bearing 30 and pitch 0 like the original map', () => {
-    const stop = { ...stops[1], properties: { ...stops[1].properties } }
-    delete stop.properties.mapbox_bearing
-    delete stop.properties.mapbox_pitch
-    expect(cameraFor(stop)).toEqual({
-      center: stop.geometry.coordinates,
-      zoom: 10,
-      bearing: 30,
-      pitch: 0,
-    })
+  it('frames every point along the arc', () => {
+    for (const segment of route.features) {
+      const bounds = segmentBounds(segment)
+      for (const point of segment.geometry.coordinates)
+        expect(contains(bounds, point)).toBe(true)
+    }
+  })
+
+  it('frames Suyab to Qinglian at the first stop', () => {
+    const [[west], [east]] = segmentBounds(activeSegment(0))
+    expect(west).toBe(stops[0].geometry.coordinates[0])
+    expect(east).toBe(stops[1].geometry.coordinates[0])
   })
 })
 

@@ -4,10 +4,11 @@ import 'mapbox-gl/dist/mapbox-gl.css'
 import { useEffect, useRef } from 'react'
 import { matchesQuery } from '@/hooks/useMediaQuery'
 import {
-  cameraFor,
+  bearingFor,
   route,
   routeBounds,
   routeUpTo,
+  segmentBounds,
   stopCollection,
 } from '@/itinerary'
 import type { Segment, Stop } from '@/itinerary'
@@ -17,6 +18,8 @@ const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_API_TOKEN as string | undefined
 const MAP_STYLE = 'mapbox://styles/kohzy/ckbwr93pu1e4a1hmw0mltc38t'
 const EASE_DURATION_MS = 5000
 const ROUTE_PADDING = 64
+// Keeps the shortest hops, about 13 km, from zooming in to street level.
+const SEGMENT_MAX_ZOOM = 9
 const INTRO_DURATION_MS = 2500
 const JOURNEY_COUNTRIES = ['CN', 'KG']
 const NO_SEGMENT: GeoJSON.FeatureCollection = {
@@ -79,22 +82,42 @@ type MapViewProps = {
   stop: Stop
   segment: Segment
   started: boolean
+  // Share of the map's height hidden under the phone sheet, framed around rather than behind.
+  covered: number
+}
+
+function paddingFor(
+  map: mapboxgl.Map,
+  covered: number
+): mapboxgl.PaddingOptions {
+  const hidden = covered * map.getContainer().clientHeight
+  return {
+    top: ROUTE_PADDING,
+    right: ROUTE_PADDING,
+    bottom: ROUTE_PADDING + hidden,
+    left: ROUTE_PADDING,
+  }
+}
+
+// Frames the stop's segment, or the whole route before the journey starts.
+// fitBounds in mapbox-gl 1.x frames the map as if it were flat, so a tilt could push a segment's far end off screen.
+function frame(map: mapboxgl.Map, view: MapViewProps, duration: number) {
+  const padding = paddingFor(map, view.covered)
+  if (view.started)
+    map.fitBounds(segmentBounds(view.segment), {
+      padding,
+      bearing: bearingFor(view.stop),
+      pitch: 0,
+      maxZoom: SEGMENT_MAX_ZOOM,
+      duration,
+    })
+  else map.fitBounds(routeBounds(), { padding, bearing: 0, pitch: 0, duration })
 }
 
 function showView(map: mapboxgl.Map, view: MapViewProps) {
   const source = map.getSource('activeRoute') as GeoJSONSource
-  if (view.started) {
-    source.setData(view.segment)
-    map.easeTo({ ...cameraFor(view.stop), duration: EASE_DURATION_MS })
-  } else {
-    source.setData(NO_SEGMENT)
-    map.fitBounds(routeBounds(), {
-      padding: ROUTE_PADDING,
-      bearing: 0,
-      pitch: 0,
-      duration: EASE_DURATION_MS / 2,
-    })
-  }
+  source.setData(view.started ? view.segment : NO_SEGMENT)
+  frame(map, view, view.started ? EASE_DURATION_MS : EASE_DURATION_MS / 2)
 }
 
 function drawRoute(source: GeoJSONSource): () => void {
@@ -109,28 +132,22 @@ function drawRoute(source: GeoJSONSource): () => void {
   return () => cancelAnimationFrame(frame)
 }
 
-function MapView({ stop, segment, started }: MapViewProps) {
+function MapView({ stop, segment, started, covered }: MapViewProps) {
   const wrapperRef = useRef<HTMLDivElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<mapboxgl.Map | null>(null)
-  const latestRef = useRef<MapViewProps>({ stop, segment, started })
+  const latestRef = useRef<MapViewProps>({ stop, segment, started, covered })
 
   useEffect(() => {
     if (!MAPBOX_TOKEN || !containerRef.current || !wrapperRef.current) return
 
     mapboxgl.accessToken = MAPBOX_TOKEN
     const initial = latestRef.current
-    const camera = cameraFor(initial.stop)
     const map = new mapboxgl.Map({
       container: containerRef.current,
       style: MAP_STYLE,
-      ...(initial.started
-        ? { center: camera.center, zoom: camera.zoom }
-        : {
-            bounds: routeBounds(),
-            fitBoundsOptions: { padding: ROUTE_PADDING },
-          }),
     })
+    frame(map, initial, 0)
     map.addControl(new mapboxgl.NavigationControl(), 'top-right')
     let stopDrawing = () => {}
 
@@ -156,7 +173,11 @@ function MapView({ stop, segment, started }: MapViewProps) {
 
       // A step, or a return home, taken while the style was loading has to be applied now.
       const latest = latestRef.current
-      if (latest.stop !== initial.stop || latest.started !== initial.started)
+      if (
+        latest.stop !== initial.stop ||
+        latest.started !== initial.started ||
+        latest.covered !== initial.covered
+      )
         showView(map, latest)
     })
 
@@ -173,11 +194,11 @@ function MapView({ stop, segment, started }: MapViewProps) {
   }, [])
 
   useEffect(() => {
-    latestRef.current = { stop, segment, started }
+    latestRef.current = { stop, segment, started, covered }
     const map = mapRef.current
     if (!map) return
-    showView(map, { stop, segment, started })
-  }, [stop, segment, started])
+    showView(map, { stop, segment, started, covered })
+  }, [stop, segment, started, covered])
 
   if (!MAPBOX_TOKEN) {
     return (
