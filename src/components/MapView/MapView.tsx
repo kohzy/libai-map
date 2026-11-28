@@ -13,6 +13,7 @@ import {
 } from '@/itinerary'
 import type { Segment, Stop } from '@/itinerary'
 import styles from './MapView.module.css'
+import { minZoomToFill } from './zoomLimit'
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_API_TOKEN as string | undefined
 const MAP_STYLE = 'mapbox://styles/kohzy/ckbwr93pu1e4a1hmw0mltc38t'
@@ -143,6 +144,10 @@ function MapView({ stop, segment, started, covered }: MapViewProps) {
     const map = new mapboxgl.Map({
       container: containerRef.current,
       style: MAP_STYLE,
+      minZoom: minZoomToFill(
+        containerRef.current.clientWidth,
+        containerRef.current.clientHeight
+      ),
     })
     frameView(map, initial, 0)
     map.addControl(new mapboxgl.NavigationControl(), 'top-right')
@@ -179,7 +184,11 @@ function MapView({ stop, segment, started, covered }: MapViewProps) {
     })
 
     // mapbox-gl 1.x only follows window resizes; the panel and the reader also change this pane's size.
-    const observer = new ResizeObserver(() => map.resize())
+    const observer = new ResizeObserver(() => {
+      map.resize()
+      const { clientWidth, clientHeight } = map.getContainer()
+      map.setMinZoom(minZoomToFill(clientWidth, clientHeight))
+    })
     observer.observe(wrapperRef.current)
 
     return () => {
