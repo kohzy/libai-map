@@ -16,7 +16,6 @@ type LineMenuProps = {
   onCopy: (line: number) => void
 }
 
-// One menu serves every English line; the line that opened it is the payload.
 function LineMenu({
   controller,
   otherVersions,
@@ -31,7 +30,7 @@ function LineMenu({
   return (
     <Menu
       controller={controller}
-      onOpenChange={(open) => onOpenChange(open)}
+      onOpenChange={onOpenChange}
       onOpenChangeComplete={(open) => {
         if (!open) onClosed()
       }}

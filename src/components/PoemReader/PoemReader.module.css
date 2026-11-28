@@ -247,7 +247,6 @@
   }
 }
 
-/* Translated by …, and the menu of versions it opens. */
 .switcher {
   display: flex;
   flex-wrap: wrap;
@@ -415,7 +414,6 @@
   color: var(--secondary);
 }
 
-/* The same line in every other version, shown under the line. */
 .compare {
   display: flex;
   flex-direction: column;

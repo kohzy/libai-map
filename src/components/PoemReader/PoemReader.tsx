@@ -1,5 +1,5 @@
 import { createMenuController, MenuTrigger } from '@ui-sdk/react/menu'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react'
 import ChevronIcon from '@/components/Icon/ChevronIcon'
 import CloseIcon from '@/components/Icon/CloseIcon'
@@ -114,7 +114,7 @@ function PoemReader({ stop, onPrev, onNext, onClose }: PoemReaderProps) {
 function PoemBody({ stop }: { stop: Stop }) {
   const p = stop.properties
   const zh = p['poem-notable-zh-cn'] ?? []
-  const translations = translationsOf(stop)
+  const translations = useMemo(() => translationsOf(stop), [stop])
 
   // Every poem starts on Ha Jin, the first translation; the choice lasts only while it's open.
   const [translationId, setTranslationId] = useState(translations[0]?.id)
@@ -246,10 +246,15 @@ function PoemBody({ stop }: { stop: Stop }) {
 
   const lastMenuLine = useRef<number | null>(null)
 
+  // The ref keeps the last line after the menu clears it, for returning focus.
+  const noteMenuLine = (line: number | null) => {
+    lastMenuLine.current = line
+    setMenuLine(line)
+  }
+
   const onLineMenuOpenChange = (open: boolean) => {
     if (open) {
-      lastMenuLine.current = lineMenu.getPayload() ?? null
-      setMenuLine(lastMenuLine.current)
+      noteMenuLine(lineMenu.getPayload() ?? null)
       return
     }
     setMenuLine(null)
@@ -278,6 +283,7 @@ function PoemBody({ stop }: { stop: Stop }) {
       navigator.clipboard.writeText(text).then(() => {
         setCopied(true)
         setNotice('Line copied')
+        clearTimeout(copiedTimer.current)
         copiedTimer.current = window.setTimeout(
           () => lineMenu.close(),
           COPIED_MS
@@ -437,10 +443,7 @@ function PoemBody({ stop }: { stop: Stop }) {
               copied={copied}
               onOpenChange={onLineMenuOpenChange}
               onClosed={onLineMenuClosed}
-              onPayloadChange={(line) => {
-                lastMenuLine.current = line
-                setMenuLine(line)
-              }}
+              onPayloadChange={noteMenuLine}
               onCompare={setCompareLine}
               onCopy={copyLine}
             />

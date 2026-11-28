@@ -8,11 +8,13 @@ import styles from './PoemsTab.module.css'
 
 const POEM_STOPS = poemStops()
 
-function rowInfo(i: number) {
-  const count = translationsOf(stops[i]).length
-  const info = poemInfo(stops[i])
-  return count > 1 ? `${info}, ${count} translations` : info
-}
+const ROW_INFO = new Map(
+  POEM_STOPS.map((i) => {
+    const count = translationsOf(stops[i]).length
+    const info = poemInfo(stops[i])
+    return [i, count > 1 ? `${info}, ${count} translations` : info]
+  })
+)
 
 type PoemsTabProps = {
   state: JourneyState
@@ -42,7 +44,7 @@ function PoemsTab({ state, dispatch }: PoemsTabProps) {
                   <span lang="zh-Hans" className={styles.zh}>
                     {p['poem-notable-title-zh-cn']}
                   </span>
-                  <span className={styles.info}>{rowInfo(i)}</span>
+                  <span className={styles.info}>{ROW_INFO.get(i)}</span>
                 </button>
               </li>
             )

@@ -31,7 +31,6 @@ export function translationsOf(stop: Stop): Translation[] {
   return [haJin, ...(ALTERNATES[p['poem-notable-title-zh-cn'] ?? ''] ?? [])]
 }
 
-// Ha Jin's lines use the hand-paired groups; other versions follow the Chinese line by line.
 export function lineGroup(stop: Stop, t: Translation, line: number): number {
   return groupOf(stop, t.id === HA_JIN_ID ? 'en' : 'zh', line)
 }
