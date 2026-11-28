@@ -1,5 +1,5 @@
 .list {
-  padding: 4px 12px 24px;
+  padding: var(--index-padding-top) 12px 24px;
 }
 
 .intro {
