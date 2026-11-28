@@ -1,7 +1,8 @@
 import mapboxgl from 'mapbox-gl'
 import type { AnyLayer, GeoJSONSource } from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
-import { useEffect, useRef } from 'react'
+import { createTooltipController } from '@ui-sdk/react/tooltip'
+import { useEffect, useRef, useState } from 'react'
 import { matchesQuery } from '@/hooks/useMediaQuery'
 import {
   bearingFor,
@@ -13,6 +14,7 @@ import {
 } from '@/itinerary'
 import type { Segment, Stop } from '@/itinerary'
 import styles from './MapView.module.css'
+import StopTooltip, { type StopTooltipController } from './StopTooltip'
 import { minZoomToFill } from './zoomLimit'
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_API_TOKEN as string | undefined
@@ -21,6 +23,8 @@ const EASE_DURATION_MS = 5000
 const ROUTE_PADDING = 64
 const SEGMENT_MAX_ZOOM = 9
 const INTRO_DURATION_MS = 2500
+// The embassy-15 flag drawn at icon-size 1.5.
+const FLAG_SIZE_PX = 22
 const JOURNEY_COUNTRIES = ['CN', 'KG']
 const NO_SEGMENT: GeoJSON.FeatureCollection = {
   type: 'FeatureCollection',
@@ -130,11 +134,53 @@ function drawRoute(source: GeoJSONSource): () => void {
   return () => cancelAnimationFrame(frame)
 }
 
+function showStopTitles(
+  map: mapboxgl.Map,
+  tooltip: StopTooltipController,
+  wrapper: HTMLElement
+) {
+  let hovered: string | null = null
+  let position: mapboxgl.LngLatLike = [0, 0]
+  const flag = {
+    getBoundingClientRect: () => {
+      const point = map.project(position)
+      const canvas = map.getCanvas().getBoundingClientRect()
+      return {
+        x: canvas.left + point.x - FLAG_SIZE_PX / 2,
+        y: canvas.top + point.y - FLAG_SIZE_PX / 2,
+        width: FLAG_SIZE_PX,
+        height: FLAG_SIZE_PX,
+      }
+    },
+  }
+  const hide = () => {
+    hovered = null
+    wrapper.removeAttribute('data-over-stop')
+    tooltip.close()
+  }
+
+  map.on('mousemove', 'points', (event) => {
+    const feature = event.features?.[0]
+    const title = feature?.properties?.title as string | undefined
+    if (!feature || !title || title === hovered) return
+    hovered = title
+    position = (feature.geometry as GeoJSON.Point).coordinates as [
+      number,
+      number,
+    ]
+    wrapper.setAttribute('data-over-stop', '')
+    void tooltip.open({ payload: title, anchor: flag })
+  })
+  map.on('mouseleave', 'points', hide)
+  map.on('movestart', hide)
+}
+
 function MapView({ stop, segment, started, covered }: MapViewProps) {
   const wrapperRef = useRef<HTMLDivElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<mapboxgl.Map | null>(null)
   const latestRef = useRef<MapViewProps>({ stop, segment, started, covered })
+  const [tooltip] = useState(() => createTooltipController<string>())
 
   useEffect(() => {
     if (!MAPBOX_TOKEN || !containerRef.current || !wrapperRef.current) return
@@ -170,6 +216,7 @@ function MapView({ stop, segment, started, covered }: MapViewProps) {
       })
       layers.forEach((layer) => map.addLayer(layer))
       mapRef.current = map
+      if (wrapperRef.current) showStopTitles(map, tooltip, wrapperRef.current)
       if (animate)
         stopDrawing = drawRoute(map.getSource('route') as GeoJSONSource)
 
@@ -197,7 +244,7 @@ function MapView({ stop, segment, started, covered }: MapViewProps) {
       mapRef.current = null
       map.remove()
     }
-  }, [])
+  }, [tooltip])
 
   useEffect(() => {
     latestRef.current = { stop, segment, started, covered }
@@ -220,6 +267,7 @@ function MapView({ stop, segment, started, covered }: MapViewProps) {
   return (
     <div ref={wrapperRef} className={styles.wrapper}>
       <div ref={containerRef} className={styles.map} />
+      <StopTooltip controller={tooltip} />
     </div>
   )
 }

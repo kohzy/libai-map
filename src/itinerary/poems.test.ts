@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { stops } from './index'
-import {
-  age,
-  decadeGroups,
-  groupOf,
-  linesOf,
-  placeName,
-  poemInfo,
-  poemStops,
-} from './poems'
+import { age, groupOf, linesOf, placeName, poemInfo, poemStops } from './poems'
 
 describe('poemStops', () => {
   it('lists the 16 stops with a poem, in journey order', () => {
@@ -29,23 +21,6 @@ describe('placeName and poemInfo', () => {
   it('describes a poem by year, place and stop', () => {
     expect(poemInfo(stops[13])).toBe('726 in Yangzhou, stop 14')
     expect(age(stops[0])).toBe(0)
-  })
-})
-
-describe('decadeGroups', () => {
-  it('groups all 39 stops by decade in order', () => {
-    const groups = decadeGroups()
-    expect(groups.map((g) => g.label)).toEqual([
-      '700s',
-      '710s',
-      '720s',
-      '730s',
-      '740s',
-      '750s',
-      '760s',
-    ])
-    expect(groups.reduce((sum, g) => sum + g.indices.length, 0)).toBe(39)
-    expect(groups[0].indices).toEqual([0, 1])
   })
 })
 

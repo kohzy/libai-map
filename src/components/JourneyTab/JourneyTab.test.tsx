@@ -3,22 +3,18 @@ import { describe, expect, it } from 'vitest'
 import { openStop, renderApp } from '@/test/renderApp'
 
 describe('stop index', () => {
-  it('groups 39 stops into seven decades and marks stops with a poem', () => {
+  it('lists 39 stops in one flat list, without decade headings, and marks stops with a poem', () => {
     const { screen } = renderApp()
     const nav = screen.getByRole('navigation', { name: 'Journey stops' })
-    expect(
-      within(nav)
-        .getAllByRole('heading', { level: 2 })
-        .map((h) => h.textContent)
-    ).toEqual(['700s', '710s', '720s', '730s', '740s', '750s', '760s'])
+    expect(within(nav).queryAllByRole('heading')).toHaveLength(0)
     expect(within(nav).getAllByRole('button')).toHaveLength(39)
     expect(
       within(nav).getByRole('button', { name: /Learning from Monk Jun/ })
         .textContent
-    ).toContain('Age 18, with a poem')
+    ).toContain('Read poem')
     expect(
       within(nav).getByRole('button', { name: /Birth in Suyab/ }).textContent
-    ).not.toContain('with a poem')
+    ).not.toContain('Read poem')
   })
 })
 

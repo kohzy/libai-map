@@ -40,19 +40,6 @@ export function poemInfo(stop: Stop): string {
   return `${stop.properties.year} in ${placeName(stop)}, stop ${stopNumber(stop)}`
 }
 
-export type DecadeGroup = { label: string; indices: number[] }
-
-export function decadeGroups(): DecadeGroup[] {
-  const groups: DecadeGroup[] = []
-  stops.forEach((stop, i) => {
-    const label = `${Math.floor(stop.properties.year / 10) * 10}s`
-    const last = groups[groups.length - 1]
-    if (last?.label === label) last.indices.push(i)
-    else groups.push({ label, indices: [i] })
-  })
-  return groups
-}
-
 export function groupOf(stop: Stop, lang: PoemLanguage, line: number): number {
   const groups = LINE_GROUPS[stopNumber(stop)]
   return groups ? groups[lang][line] : line
