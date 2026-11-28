@@ -1,8 +1,7 @@
 import mapboxgl from 'mapbox-gl'
 import type { AnyLayer, GeoJSONSource } from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
-import { createTooltipController } from '@ui-sdk/react/tooltip'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { matchesQuery } from '@/hooks/useMediaQuery'
 import {
   bearingFor,
@@ -14,7 +13,7 @@ import {
 } from '@/itinerary'
 import type { Segment, Stop } from '@/itinerary'
 import styles from './MapView.module.css'
-import StopTooltip, { type StopTooltipController } from './StopTooltip'
+import { useStopTooltip } from './StopTooltip'
 import { minZoomToFill } from './zoomLimit'
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_API_TOKEN as string | undefined
@@ -136,7 +135,7 @@ function drawRoute(source: GeoJSONSource): () => void {
 
 function showStopTitles(
   map: mapboxgl.Map,
-  tooltip: StopTooltipController,
+  tooltip: Pick<ReturnType<typeof useStopTooltip>, 'show' | 'hide'>,
   wrapper: HTMLElement
 ) {
   let hovered: string | null = null
@@ -156,7 +155,7 @@ function showStopTitles(
   const hide = () => {
     hovered = null
     wrapper.removeAttribute('data-over-stop')
-    tooltip.close()
+    tooltip.hide()
   }
 
   map.on('mousemove', 'points', (event) => {
@@ -169,7 +168,7 @@ function showStopTitles(
       number,
     ]
     wrapper.setAttribute('data-over-stop', '')
-    void tooltip.open({ payload: title, anchor: flag })
+    tooltip.show(title, flag)
   })
   map.on('mouseleave', 'points', hide)
   map.on('movestart', hide)
@@ -180,7 +179,7 @@ function MapView({ stop, segment, started, covered }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<mapboxgl.Map | null>(null)
   const latestRef = useRef<MapViewProps>({ stop, segment, started, covered })
-  const [tooltip] = useState(() => createTooltipController<string>())
+  const { tooltip, show, hide } = useStopTooltip()
 
   useEffect(() => {
     if (!MAPBOX_TOKEN || !containerRef.current || !wrapperRef.current) return
@@ -216,7 +215,8 @@ function MapView({ stop, segment, started, covered }: MapViewProps) {
       })
       layers.forEach((layer) => map.addLayer(layer))
       mapRef.current = map
-      if (wrapperRef.current) showStopTitles(map, tooltip, wrapperRef.current)
+      if (wrapperRef.current)
+        showStopTitles(map, { show, hide }, wrapperRef.current)
       if (animate)
         stopDrawing = drawRoute(map.getSource('route') as GeoJSONSource)
 
@@ -244,7 +244,7 @@ function MapView({ stop, segment, started, covered }: MapViewProps) {
       mapRef.current = null
       map.remove()
     }
-  }, [tooltip])
+  }, [show, hide])
 
   useEffect(() => {
     latestRef.current = { stop, segment, started, covered }
@@ -267,7 +267,7 @@ function MapView({ stop, segment, started, covered }: MapViewProps) {
   return (
     <div ref={wrapperRef} className={styles.wrapper}>
       <div ref={containerRef} className={styles.map} />
-      <StopTooltip controller={tooltip} />
+      {tooltip}
     </div>
   )
 }

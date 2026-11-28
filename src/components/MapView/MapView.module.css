@@ -21,6 +21,7 @@
 }
 
 .stopTooltip {
+  width: max-content;
   max-width: 16rem;
   padding: 0.3125rem 0.625rem 0.375rem;
   background: var(--map);
