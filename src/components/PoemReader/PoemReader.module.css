@@ -164,20 +164,21 @@
 }
 
 .narrateButton {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
   height: 44px;
-  padding: 0 16px 0 12px;
-  border: 1px solid var(--hairline);
-  border-radius: 8px;
+  /* Keep the 44px tap target but line the icon up with the poem's edge. */
+  margin-left: -11px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
   background: none;
-  color: var(--text);
-  font-weight: 500;
+  color: var(--graphite);
   cursor: pointer;
 
   &:hover {
-    background: var(--raised);
+    color: var(--text);
   }
 
   &[aria-busy] svg {

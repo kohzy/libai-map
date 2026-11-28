@@ -242,11 +242,11 @@ function PoemBody({ stop }: { stop: Stop }) {
                 type="button"
                 className={styles.narrateButton}
                 aria-label={narrating ? 'Stop narration' : 'Play narration'}
+                title={narrating ? 'Stop narration' : 'Play narration'}
                 aria-busy={narration.status === 'loading' || undefined}
                 onClick={toggleNarration}
               >
-                {narrating ? <StopIcon /> : <SpeakerIcon />}
-                {narrating ? 'Stop' : 'Listen'}
+                {narrating ? <StopIcon size={22} /> : <SpeakerIcon size={22} />}
               </button>
               <p
                 role="status"

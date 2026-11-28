@@ -193,7 +193,7 @@ describe('poem narration', () => {
   it('swaps the audio button for a stop button and keeps focus on it', async () => {
     const { button } = await startNarration('Sick and Destitute in Yangzhou')
     expect(button.getAttribute('aria-label')).toBe('Stop narration')
-    expect(button.textContent).toContain('Stop')
+    expect(button.textContent).toBe('')
     expect(document.activeElement).toBe(button)
   })
 
