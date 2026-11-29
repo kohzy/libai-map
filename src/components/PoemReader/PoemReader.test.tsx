@@ -328,7 +328,7 @@ async function openStop14() {
 describe('translations', () => {
   it('shows a switcher and count only for poems with several versions', async () => {
     const { reader, screen, user } = await openStop14()
-    expect(within(reader).getByText('4 translations')).toBeTruthy()
+    expect(within(reader).getByText('6 translations')).toBeTruthy()
 
     await user.click(within(reader).getByRole('button', { name: 'Next poem' }))
     const next = screen.getByRole('region', { name: 'Poem reader' })
@@ -348,11 +348,13 @@ describe('translations', () => {
     expect(items.map((i) => i.textContent)).toEqual([
       'Ha JinThe Banished Immortal: A Life of Li Bai, 2019',
       'Xu Yuanchong“A Tranquil Night”',
-      'Shigeyoshi Obata“The Moon Shines Everywhere”',
+      'W. J. B. Fletcher“The Moon Shines Everywhere”',
       'Shigeyoshi Obata“On a Quiet Night”',
+      'Herbert A. Giles“Night Thoughts”',
+      'L. Cranmer-Byng“Thoughts in a Tranquil Night”',
     ])
     expect(items[0].getAttribute('aria-checked')).toBe('true')
-    expect(screen.getByText('4 translations of this poem')).toBeTruthy()
+    expect(screen.getByText('6 translations of this poem')).toBeTruthy()
   })
 
   it('swaps the English to the chosen version and announces it', async () => {
@@ -438,7 +440,7 @@ describe('line menu', () => {
     await user.click(lines(reader, 'en')[1])
     const menu = await findLineMenu()
     expect(within(menu).getByText('Compare this line')).toBeTruthy()
-    expect(within(menu).getByText('3 other versions')).toBeTruthy()
+    expect(within(menu).getByText('5 other versions')).toBeTruthy()
     expect(within(menu).getByText('Copy line')).toBeTruthy()
     expect(paired(lines(reader, 'zh'))).toEqual([false, true, false, false])
     expect(paired(lines(reader, 'en'))).toEqual([false, true, false, false])
@@ -535,12 +537,9 @@ describe('line comparison', () => {
     expect(within(card).getByText('床前明月光')).toBeTruthy()
     expect(within(card).getByText('Xu Yuanchong')).toBeTruthy()
     expect(within(card).getByText('A bed, I see a silver light,')).toBeTruthy()
-    expect(
-      within(card).getByText('Shigeyoshi Obata, “The Moon Shines Everywhere”')
-    ).toBeTruthy()
-    expect(
-      within(card).getByText('Shigeyoshi Obata, “On a Quiet Night”')
-    ).toBeTruthy()
+    expect(within(card).getByText('W. J. B. Fletcher')).toBeTruthy()
+    expect(within(card).getByText('Shigeyoshi Obata')).toBeTruthy()
+    expect(within(card).getByText('Herbert A. Giles')).toBeTruthy()
     expect(within(card).queryByText('Ha Jin')).toBeNull()
   })
 

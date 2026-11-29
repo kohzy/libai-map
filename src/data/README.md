@@ -41,3 +41,4 @@ The following custom `properties` are included in the GeoJSON data:
   * `title`: the translation's English title
   * `lines`: the English lines, one per Chinese line, in order
   * `source` (optional): the book and year the translation comes from
+  * `groups` (optional): for a version that splits or merges lines, the Chinese line (0-based) each English line belongs to. Leave it out when the lines pair one to one.

@@ -13,7 +13,7 @@ describe('Poems tab', () => {
     expect(rows[4].textContent).toContain('Reflection in a Quiet Night')
     expect(rows[4].textContent).toContain('静夜思')
     expect(rows[4].textContent).toContain(
-      '726 in Yangzhou, stop 14, 4 translations'
+      '726 in Yangzhou, stop 14, 6 translations'
     )
     expect(rows[5].textContent).toContain('赠孟浩然')
     expect(rows[5].textContent).not.toContain('translations')

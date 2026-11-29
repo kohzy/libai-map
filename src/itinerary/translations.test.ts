@@ -18,12 +18,13 @@ describe('translationsOf', () => {
     expect(list.map((t) => [t.translator, t.title])).toEqual([
       ['Ha Jin', 'Reflection in a Quiet Night'],
       ['Xu Yuanchong', 'A Tranquil Night'],
-      ['Shigeyoshi Obata', 'The Moon Shines Everywhere'],
+      ['W. J. B. Fletcher', 'The Moon Shines Everywhere'],
       ['Shigeyoshi Obata', 'On a Quiet Night'],
+      ['Herbert A. Giles', 'Night Thoughts'],
+      ['L. Cranmer-Byng', 'Thoughts in a Tranquil Night'],
     ])
-    expect(list.every((t) => t.lines.length === 4)).toBe(true)
     expect(list[1].lines[0]).toBe('A bed, I see a silver light,')
-    expect(new Set(list.map((t) => t.id)).size).toBe(4)
+    expect(new Set(list.map((t) => t.id)).size).toBe(6)
   })
 
   it('gives a poem without alternates only Ha Jin, with the book as source', () => {
@@ -61,12 +62,28 @@ describe('lineGroup and linesInGroup', () => {
 })
 
 describe('translations.json', () => {
+  it('maps a version that splits lines onto the Chinese lines', () => {
+    const stop = stops[13]
+    const cb = translationsOf(stop).find(
+      (t) => t.translator === 'L. Cranmer-Byng'
+    )!
+    expect(lineGroup(stop, cb, 3)).toBe(1)
+    expect(linesInGroup(stop, cb, 3)).toEqual([7, 8, 9])
+  })
+
   it('keys each poem by a Chinese title in the stops data, one English line per Chinese line', () => {
     for (const [title, list] of Object.entries(alternates)) {
       const stop = stopByZhTitle(title)
       expect(stop, title).toBeTruthy()
       const zh = stop!.properties['poem-notable-zh-cn'] ?? []
-      for (const t of list) expect(t.lines).toHaveLength(zh.length)
+      for (const t of list) {
+        if (!t.groups) {
+          expect(t.lines, t.id).toHaveLength(zh.length)
+          continue
+        }
+        expect(t.groups, t.id).toHaveLength(t.lines.length)
+        expect(new Set(t.groups), t.id).toEqual(new Set(zh.map((_, i) => i)))
+      }
     }
   })
 })

@@ -8,6 +8,8 @@ export type Translation = {
   title: string
   lines: string[]
   source?: string
+  // Which Chinese line each English line belongs to, for versions that split or merge lines.
+  groups?: number[]
 }
 
 export const HA_JIN_SOURCE = 'The Banished Immortal: A Life of Li Bai, 2019'
@@ -32,6 +34,7 @@ export function translationsOf(stop: Stop): Translation[] {
 }
 
 export function lineGroup(stop: Stop, t: Translation, line: number): number {
+  if (t.groups) return t.groups[line]
   return groupOf(stop, t.id === HA_JIN_ID ? 'en' : 'zh', line)
 }
 

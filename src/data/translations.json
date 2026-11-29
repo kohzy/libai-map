@@ -12,14 +12,14 @@
       ]
     },
     {
-      "id": "obata-moon-shines-everywhere",
-      "translator": "Shigeyoshi Obata",
+      "id": "fletcher-the-moon-shines-everywhere",
+      "translator": "W. J. B. Fletcher",
       "title": "The Moon Shines Everywhere",
       "lines": [
-        "Seeing the moon before my couch so bright,",
-        "I thought hoar frost had fallen from the night.",
-        "On her clear face I gaze with lifted eyes:",
-        "Then hide them full of Youth’s sweet memories"
+        "Seeing the Moonbeams by my couch so bright,",
+        "I thought hoar frost had fallen in the night.",
+        "On the clear Moon I gazed with lifted eyes:",
+        "Then hid them full of home’s sweet memories."
       ]
     },
     {
@@ -31,6 +31,85 @@
         "And wondered if it were not the frost on the ground.",
         "I raised my head and looked out on the mountain moon;",
         "I bowed my head and thought of my far-off home."
+      ]
+    },
+    {
+      "id": "giles-night-thoughts",
+      "translator": "Herbert A. Giles",
+      "title": "Night Thoughts",
+      "lines": [
+        "I wake, and moonbeams play around my bed,",
+        "Glittering like hoar-frost to my wondering eyes;",
+        "Up towards the glorious moon I raise my head,",
+        "Then lay me down,—and thoughts of home arise."
+      ]
+    },
+    {
+      "id": "cranmer-byng-thoughts-in-a-tranquil-night",
+      "translator": "L. Cranmer-Byng",
+      "title": "Thoughts in a Tranquil Night",
+      "lines": [
+        "Athwart the bed",
+        "I watch the moonbeams cast a trail",
+        "So bright, so cold, so frail,",
+        "That for a space it gleams",
+        "Like hoar-frost on the margin of my dreams.",
+        "I raise my head,—",
+        "The splendid moon I see:",
+        "Then droop my head,",
+        "And sink to dreams of thee—",
+        "My Fatherland, of thee!"
+      ],
+      "groups": [0, 0, 1, 1, 1, 2, 2, 3, 3, 3]
+    }
+  ],
+  "黄鹤楼送孟浩然之广陵": [
+    {
+      "id": "giles-gone",
+      "translator": "Herbert A. Giles",
+      "title": "Gone",
+      "lines": [
+        "At the Yellow-Crane pagoda, where we stopped to bid adieu,",
+        "The mists and flowers of April seemed to wish good speed to you.",
+        "At the Emerald Isle, your lessening sail had vanished from my eye,",
+        "And left me with the River, rolling onward to the sky."
+      ]
+    },
+    {
+      "id": "fletcher-the-huang-ho-lou",
+      "translator": "W. J. B. Fletcher",
+      "title": "The Huang Ho Lou (A Farewell Ode to Meng Hao-jan)",
+      "lines": [
+        "You parted; leaving to the West the Huang Ho Lou,",
+        "The mists of Spring in floating veils descending on Yangchou.",
+        "Adown the distance faded hence with thee yon lonely sail",
+        "To where the mournful River’s waves into the skyline flow."
+      ]
+    }
+  ],
+  "客中作": [
+    {
+      "id": "giles-in-exile",
+      "translator": "Herbert A. Giles",
+      "title": "In Exile",
+      "lines": [
+        "I drink deep draughts of Lan-ling wine fragrant with borage made,",
+        "The liquid amber mantling up in cups of costly jade.",
+        "My host insists on making me as drunk as any sot,",
+        "Until I’m quite oblivious of the exile’s wretched lot."
+      ]
+    }
+  ],
+  "早发白帝城": [
+    {
+      "id": "fletcher-quitting-poti-at-dawn",
+      "translator": "W. J. B. Fletcher",
+      "title": "Quitting Poti at Dawn",
+      "lines": [
+        "Poti amid its rainbow clouds we quitted with the dawn,",
+        "A thousand li in one day’s space to Kiang-ling are borne.",
+        "Ere yet the gibbon’s howling along the banks was still",
+        "All through the craggéd Gorge our skiff had fleeted with the morn."
       ]
     }
   ]
