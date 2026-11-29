@@ -26,6 +26,16 @@ describe('journeyReducer', () => {
     })
   })
 
+  it('opens a stop on the Journey tab from any other tab', () => {
+    expect(
+      run(
+        initialState,
+        { type: 'selectTab', tab: 'about' },
+        { type: 'openStop', index: 7 }
+      )
+    ).toMatchObject({ tab: 'journey', view: 'stop', index: 7, started: true })
+  })
+
   it('wraps next from the last stop and holds prev at the first', () => {
     expect(
       run(

@@ -30,6 +30,7 @@ function MainArea({ state, dispatch, mapCovered = 0 }: MainAreaProps) {
               segment={activeSegment(state.index)}
               started={state.started}
               covered={mapCovered}
+              onSelectStop={(index) => dispatch({ type: 'openStop', index })}
             />
           </Suspense>
         </MapErrorBoundary>
