@@ -357,8 +357,8 @@
 
 .versionItem {
   align-items: flex-start;
-  min-height: 52px;
-  padding: 9px 10px;
+  min-height: 44px;
+  padding: 5px 10px;
 
   &[data-checked] {
     background: var(--hairline);

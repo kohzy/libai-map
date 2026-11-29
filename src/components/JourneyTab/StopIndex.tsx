@@ -27,13 +27,13 @@ function StopIndex({ current, dispatch }: StopIndexProps) {
                   aria-current={isCurrent ? 'step' : undefined}
                   onClick={() => dispatch({ type: 'openStop', index: i })}
                 >
-                  <span className={styles.rowYear}>{stop.properties.year}</span>
+                  <span className={styles.rowYear}>{stop.properties.year} AD</span>
                   <span className={styles.rowText}>
                     <span className={styles.rowTitle}>
                       {stop.properties.title}
                     </span>
                     <span className={styles.rowMeta}>
-                      {poem ? 'Read poem' : ''}
+                      {poem ? 'w/ poem' : ''}
                     </span>
                   </span>
                   <span

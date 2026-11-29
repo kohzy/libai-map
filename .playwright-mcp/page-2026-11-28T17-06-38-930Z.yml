@@ -1,0 +1,208 @@
+- generic [ref=e3]:
+  - generic [ref=e5]:
+    - banner [ref=e6] [cursor=pointer]:
+      - generic [ref=e40]:
+        - heading [level=1] [ref=e41]:
+          - button "Following the Banished Immortal" [ref=e42]
+        - paragraph [ref=e43]:
+          - text: Li Bai, 701 to 762, from Ha Jin's
+          - emphasis [ref=e44]: The Banished Immortal
+    - generic [ref=e45]:
+      - tablist "Panel" [ref=e46]:
+        - tab "Journey" [selected] [ref=e47] [cursor=pointer]
+        - tab "Poems" [ref=e48] [cursor=pointer]
+        - tab "About" [ref=e49] [cursor=pointer]
+      - tabpanel "Journey" [ref=e51]:
+        - region "Journey stops" [ref=e53]:
+          - navigation "Journey stops" [ref=e55]:
+            - list [ref=e56]:
+              - listitem [ref=e57]:
+                - button "701 Birth in Suyab" [ref=e58] [cursor=pointer]:
+                  - generic [ref=e59]: "701"
+                  - generic [ref=e60]: Birth in Suyab
+              - listitem [ref=e63]:
+                - button "705 Growing up in Qinglian" [ref=e64] [cursor=pointer]:
+                  - generic [ref=e65]: "705"
+                  - generic [ref=e66]: Growing up in Qinglian
+              - listitem [ref=e69]:
+                - button "718 Learning from Zhao Rui at Changping Mountain" [ref=e70] [cursor=pointer]:
+                  - generic [ref=e71]: "718"
+                  - generic [ref=e72]: Learning from Zhao Rui at Changping Mountain
+              - listitem [ref=e75]:
+                - button "719 Learning from Monk Jun at Mount Emei Read poem" [ref=e76] [cursor=pointer]:
+                  - generic [ref=e77]: "719"
+                  - generic [ref=e78]:
+                    - generic [ref=e79]: Learning from Monk Jun at Mount Emei
+                    - generic [ref=e80]: Read poem
+              - listitem [ref=e82]:
+                - button "720 Seeking appointment in Chengdu" [ref=e83] [cursor=pointer]:
+                  - generic [ref=e84]: "720"
+                  - generic [ref=e85]: Seeking appointment in Chengdu
+              - listitem [ref=e88]:
+                - button "720 Seeking appointment in Chongqing" [ref=e89] [cursor=pointer]:
+                  - generic [ref=e90]: "720"
+                  - generic [ref=e91]: Seeking appointment in Chongqing
+              - listitem [ref=e94]:
+                - button "720 Back to hometown in Changming" [ref=e95] [cursor=pointer]:
+                  - generic [ref=e96]: "720"
+                  - generic [ref=e97]: Back to hometown in Changming
+              - listitem [ref=e100]:
+                - button "724 Travelling through Chu and Wu Enroute to Seeking a Post Read poem" [ref=e101] [cursor=pointer]:
+                  - generic [ref=e102]: "724"
+                  - generic [ref=e103]:
+                    - generic [ref=e104]: Travelling through Chu and Wu Enroute to Seeking a Post
+                    - generic [ref=e105]: Read poem
+              - listitem [ref=e107]:
+                - button "724 Visiting Sima Chengzhen" [ref=e108] [cursor=pointer]:
+                  - generic [ref=e109]: "724"
+                  - generic [ref=e110]: Visiting Sima Chengzhen
+              - listitem [ref=e113]:
+                - button "725 Seeing Cui Hao's Poem at the Yellow Crane Tower" [ref=e114] [cursor=pointer]:
+                  - generic [ref=e115]: "725"
+                  - generic [ref=e116]: Seeing Cui Hao's Poem at the Yellow Crane Tower
+              - listitem [ref=e119]:
+                - button "725 Wandering East with Friends Read poem" [ref=e120] [cursor=pointer]:
+                  - generic [ref=e121]: "725"
+                  - generic [ref=e122]:
+                    - generic [ref=e123]: Wandering East with Friends
+                    - generic [ref=e124]: Read poem
+              - listitem [ref=e126]:
+                - button "725 Visiting Tao Yuanming's homestead" [ref=e127] [cursor=pointer]:
+                  - generic [ref=e128]: "725"
+                  - generic [ref=e129]: Visiting Tao Yuanming's homestead
+              - listitem [ref=e132]:
+                - button "726 Looking for Patronage in Jinling Read poem" [ref=e133] [cursor=pointer]:
+                  - generic [ref=e134]: "726"
+                  - generic [ref=e135]:
+                    - generic [ref=e136]: Looking for Patronage in Jinling
+                    - generic [ref=e137]: Read poem
+              - listitem [ref=e139]:
+                - button "726 Sick and Destitute in Yangzhou Read poem" [ref=e140] [cursor=pointer]:
+                  - generic [ref=e141]: "726"
+                  - generic [ref=e142]:
+                    - generic [ref=e143]: Sick and Destitute in Yangzhou
+                    - generic [ref=e144]: Read poem
+              - listitem [ref=e146]:
+                - button "726 Visiting the reclusive Meng Haoran Read poem" [ref=e147] [cursor=pointer]:
+                  - generic [ref=e148]: "726"
+                  - generic [ref=e149]:
+                    - generic [ref=e150]: Visiting the reclusive Meng Haoran
+                    - generic [ref=e151]: Read poem
+              - listitem [ref=e153]:
+                - button "726 Marrying into the Xu Family Read poem" [ref=e154] [cursor=pointer]:
+                  - generic [ref=e155]: "726"
+                  - generic [ref=e156]:
+                    - generic [ref=e157]: Marrying into the Xu Family
+                    - generic [ref=e158]: Read poem
+              - listitem [ref=e160]:
+                - button "730 Seeking Civil Service in the Capital" [ref=e161] [cursor=pointer]:
+                  - generic [ref=e162]: "730"
+                  - generic [ref=e163]: Seeking Civil Service in the Capital
+              - listitem [ref=e166]:
+                - button "731 Wandering In and Out of the Capital" [ref=e167] [cursor=pointer]:
+                  - generic [ref=e168]: "731"
+                  - generic [ref=e169]: Wandering In and Out of the Capital
+              - listitem [ref=e172]:
+                - button "733 Returning to His Wife, Disappointed" [ref=e173] [cursor=pointer]:
+                  - generic [ref=e174]: "733"
+                  - generic [ref=e175]: Returning to His Wife, Disappointed
+              - listitem [ref=e178]:
+                - button "735 Dissuaded from military service at the northern frontier Read poem" [ref=e179] [cursor=pointer]:
+                  - generic [ref=e180]: "735"
+                  - generic [ref=e181]:
+                    - generic [ref=e182]: Dissuaded from military service at the northern frontier
+                    - generic [ref=e183]: Read poem
+              - listitem [ref=e185]:
+                - button "737 Travelling South along the Coast" [ref=e186] [cursor=pointer]:
+                  - generic [ref=e187]: "737"
+                  - generic [ref=e188]: Travelling South along the Coast
+              - listitem [ref=e191]:
+                - button "737 Mourning the death of Meng Haoran and Commiserating with Wang Changling" [ref=e192] [cursor=pointer]:
+                  - generic [ref=e193]: "737"
+                  - generic [ref=e194]: Mourning the death of Meng Haoran and Commiserating with Wang Changling
+              - listitem [ref=e197]:
+                - button "739 Becoming a Father" [ref=e198] [cursor=pointer]:
+                  - generic [ref=e199]: "739"
+                  - generic [ref=e200]: Becoming a Father
+              - listitem [ref=e203]:
+                - button "740 Moving the Family to the Lu Region Read poem" [ref=e204] [cursor=pointer]:
+                  - generic [ref=e205]: "740"
+                  - generic [ref=e206]:
+                    - generic [ref=e207]: Moving the Family to the Lu Region
+                    - generic [ref=e208]: Read poem
+              - listitem [ref=e210]:
+                - button "742 Emperor Xuanzong summons Li to the Imperial Academy" [ref=e211] [cursor=pointer]:
+                  - generic [ref=e212]: "742"
+                  - generic [ref=e213]: Emperor Xuanzong summons Li to the Imperial Academy
+              - listitem [ref=e216]:
+                - 'button "744 Two Great Poets Meet: Befriending Du Fu Read poem" [ref=e217] [cursor=pointer]':
+                  - generic [ref=e218]: "744"
+                  - generic [ref=e219]:
+                    - generic [ref=e220]: "Two Great Poets Meet: Befriending Du Fu"
+                    - generic [ref=e221]: Read poem
+              - listitem [ref=e223]:
+                - button "745 Being inducted into Daoist Society" [ref=e224] [cursor=pointer]:
+                  - generic [ref=e225]: "745"
+                  - generic [ref=e226]: Being inducted into Daoist Society
+              - listitem [ref=e229]:
+                - button "745 Returning Home and Working on Immortality Pills Read poem" [ref=e230] [cursor=pointer]:
+                  - generic [ref=e231]: "745"
+                  - generic [ref=e232]:
+                    - generic [ref=e233]: Returning Home and Working on Immortality Pills
+                    - generic [ref=e234]: Read poem
+              - listitem [ref=e236]:
+                - button "746 Wandering South like a Diety Read poem" [ref=e237] [cursor=pointer]:
+                  - generic [ref=e238]: "746"
+                  - generic [ref=e239]:
+                    - generic [ref=e240]: Wandering South like a Diety
+                    - generic [ref=e241]: Read poem
+              - listitem [ref=e243]:
+                - button "750 Remarrying to Miss Zong Read poem" [ref=e244] [cursor=pointer]:
+                  - generic [ref=e245]: "750"
+                  - generic [ref=e246]:
+                    - generic [ref=e247]: Remarrying to Miss Zong
+                    - generic [ref=e248]: Read poem
+              - listitem [ref=e250]:
+                - button "751 Visiting Yuan Danqiu" [ref=e251] [cursor=pointer]:
+                  - generic [ref=e252]: "751"
+                  - generic [ref=e253]: Visiting Yuan Danqiu
+              - listitem [ref=e256]:
+                - button "752 Deciding Against Joining An Lushan's Army" [ref=e257] [cursor=pointer]:
+                  - generic [ref=e258]: "752"
+                  - generic [ref=e259]: Deciding Against Joining An Lushan's Army
+              - listitem [ref=e262]:
+                - button "752 Withdrawing from Politics Read poem" [ref=e263] [cursor=pointer]:
+                  - generic [ref=e264]: "752"
+                  - generic [ref=e265]:
+                    - generic [ref=e266]: Withdrawing from Politics
+                    - generic [ref=e267]: Read poem
+              - listitem [ref=e269]:
+                - button "755 Fleeing the An Lushan Rebellion" [ref=e270] [cursor=pointer]:
+                  - generic [ref=e271]: "755"
+                  - generic [ref=e272]: Fleeing the An Lushan Rebellion
+              - listitem [ref=e275]:
+                - button "757 Captured and imprisoned as part of Prince Yong's rebel forces" [ref=e276] [cursor=pointer]:
+                  - generic [ref=e277]: "757"
+                  - generic [ref=e278]: Captured and imprisoned as part of Prince Yong's rebel forces
+              - listitem [ref=e281]:
+                - button "758 Banished to the southwest by the Emperor Read poem" [ref=e282] [cursor=pointer]:
+                  - generic [ref=e283]: "758"
+                  - generic [ref=e284]:
+                    - generic [ref=e285]: Banished to the southwest by the Emperor
+                    - generic [ref=e286]: Read poem
+              - listitem [ref=e288]:
+                - button "760 Becoming Critically Ill and Bequething his works to Li Yangbing" [ref=e289] [cursor=pointer]:
+                  - generic [ref=e290]: "760"
+                  - generic [ref=e291]: Becoming Critically Ill and Bequething his works to Li Yangbing
+              - listitem [ref=e294]:
+                - button "762 Recovering and Revisiting Xuan Town" [ref=e295] [cursor=pointer]:
+                  - generic [ref=e296]: "762"
+                  - generic [ref=e297]: Recovering and Revisiting Xuan Town
+              - listitem [ref=e300]:
+                - button "762 Death Read poem" [ref=e301] [cursor=pointer]:
+                  - generic [ref=e302]: "762"
+                  - generic [ref=e303]:
+                    - generic [ref=e304]: Death
+                    - generic [ref=e305]: Read poem
+  - separator "Resize the stop panel" [ref=e307]
+  - main [ref=e310]
