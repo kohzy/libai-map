@@ -185,7 +185,6 @@ function MapView({
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<mapboxgl.Map | null>(null)
   const latestRef = useRef<FrameProps>({ stop, segment, started, covered })
-  // The map's click listener is added once, so it reads the latest handler from here.
   const onSelectStopRef = useRef(onSelectStop)
   const { tooltip, show, hide } = useStopTooltip()
 
