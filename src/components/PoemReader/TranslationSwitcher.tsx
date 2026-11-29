@@ -19,8 +19,7 @@ type TranslationSwitcherProps = {
   onChange: (id: string) => void
 }
 
-const countLabel = (n: number) =>
-  n === 1 ? '1 translation' : `${n} translations`
+const countLabel = (n: number) => `${n} translations`
 
 function TranslationSwitcher({
   translations,
@@ -33,11 +32,10 @@ function TranslationSwitcher({
   if (translations.length < 2) {
     return (
       <p className={styles.switcher}>
-        <span className={styles.single}>
+        <span>
           Translated by{' '}
           <span className={styles.translator}>{current.translator}</span>
         </span>
-        <span className={styles.countTag}>{countLabel(1)}</span>
       </p>
     )
   }

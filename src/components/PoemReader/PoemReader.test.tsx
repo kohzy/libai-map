@@ -335,7 +335,7 @@ describe('translations', () => {
     expect(
       within(next).queryByRole('button', { name: /Translated by/ })
     ).toBeNull()
-    expect(within(next).getByText('1 translation')).toBeTruthy()
+    expect(within(next).queryByText(/\d+ translations?$/)).toBeNull()
     expect(
       within(next).getByText('Ha Jin').closest('p')?.textContent
     ).toContain('Translated by Ha Jin')

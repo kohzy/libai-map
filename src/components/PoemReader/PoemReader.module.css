@@ -302,12 +302,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.single + .countTag {
-  border: 1px solid var(--hairline);
-  background: var(--panel);
-  color: var(--secondary);
-}
-
 .menu {
   max-width: calc(100vw - 32px);
   padding: 6px;

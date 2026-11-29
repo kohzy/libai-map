@@ -12,6 +12,7 @@ import {
   stopCollection,
 } from '@/itinerary'
 import type { Segment, Stop } from '@/itinerary'
+import { DASH_STEPS, dashAt } from './flowingDash'
 import styles from './MapView.module.css'
 import { useStopTooltip } from './StopTooltip'
 import { stopUnder } from './stopUnder'
@@ -23,6 +24,7 @@ const EASE_DURATION_MS = 5000
 const ROUTE_PADDING = 64
 const SEGMENT_MAX_ZOOM = 9
 const INTRO_DURATION_MS = 2500
+const FLOW_PERIOD_MS = 1200
 // The embassy-15 flag drawn at icon-size 1.5.
 const FLAG_SIZE_PX = 22
 const JOURNEY_COUNTRIES = ['CN', 'KG']
@@ -60,6 +62,7 @@ const layers: AnyLayer[] = [
     paint: {
       'line-width': 1.5,
       'line-color': 'rgba(243, 130, 0, 0.5)',
+      'line-dasharray': dashAt(0),
     },
   },
   {
@@ -69,6 +72,7 @@ const layers: AnyLayer[] = [
     paint: {
       'line-width': 8,
       'line-color': '#F38200',
+      'line-dasharray': dashAt(0),
     },
   },
   {
@@ -81,6 +85,10 @@ const layers: AnyLayer[] = [
     },
   },
 ]
+
+const FLOWING_LAYERS = layers
+  .filter((layer) => layer.type === 'line')
+  .map((layer) => layer.id)
 
 type MapViewProps = {
   stop: Stop
@@ -132,6 +140,22 @@ function drawRoute(source: GeoJSONSource): () => void {
     const t = Math.min(1, (now - start) / INTRO_DURATION_MS)
     source.setData(routeUpTo(1 - (1 - t) ** 3))
     if (t < 1) frame = requestAnimationFrame(tick)
+  }
+  frame = requestAnimationFrame(tick)
+  return () => cancelAnimationFrame(frame)
+}
+
+function flowDashes(map: mapboxgl.Map): () => void {
+  let frame = 0
+  let shown = 0
+  const tick = (now: number) => {
+    const step = Math.floor((now / FLOW_PERIOD_MS) * DASH_STEPS) % DASH_STEPS
+    if (step !== shown) {
+      shown = step
+      for (const layer of FLOWING_LAYERS)
+        map.setPaintProperty(layer, 'line-dasharray', dashAt(step))
+    }
+    frame = requestAnimationFrame(tick)
   }
   frame = requestAnimationFrame(tick)
   return () => cancelAnimationFrame(frame)
@@ -204,6 +228,7 @@ function MapView({
     frameView(map, initial, 0)
     map.addControl(new mapboxgl.NavigationControl(), 'top-right')
     let stopDrawing = () => {}
+    let stopFlowing = () => {}
 
     map.on('load', () => {
       map.addSource('countries', {
@@ -228,8 +253,10 @@ function MapView({
         const picked = stopUnder(event.features)
         if (picked) onSelectStopRef.current(picked.index)
       })
-      if (animate)
+      if (animate) {
         stopDrawing = drawRoute(map.getSource('route') as GeoJSONSource)
+        stopFlowing = flowDashes(map)
+      }
 
       // A step, or a return home, taken while the style was loading has to be applied now.
       const latest = latestRef.current
@@ -252,6 +279,7 @@ function MapView({
     return () => {
       observer.disconnect()
       stopDrawing()
+      stopFlowing()
       mapRef.current = null
       map.remove()
     }
