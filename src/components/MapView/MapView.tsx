@@ -14,6 +14,7 @@ import {
 import type { Segment, Stop } from '@/itinerary'
 import styles from './MapView.module.css'
 import { useStopTooltip } from './StopTooltip'
+import { stopUnder } from './stopUnder'
 import { minZoomToFill } from './zoomLimit'
 
 const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_API_TOKEN as string | undefined
@@ -86,7 +87,10 @@ type MapViewProps = {
   segment: Segment
   started: boolean
   covered: number
+  onSelectStop: (index: number) => void
 }
+
+type FrameProps = Omit<MapViewProps, 'onSelectStop'>
 
 function paddingFor(
   map: mapboxgl.Map,
@@ -101,7 +105,7 @@ function paddingFor(
   }
 }
 
-function frameView(map: mapboxgl.Map, view: MapViewProps, duration: number) {
+function frameView(map: mapboxgl.Map, view: FrameProps, duration: number) {
   const padding = paddingFor(map, view.covered)
   if (view.started)
     map.fitBounds(segmentBounds(view.segment), {
@@ -115,7 +119,7 @@ function frameView(map: mapboxgl.Map, view: MapViewProps, duration: number) {
   else map.fitBounds(routeBounds(), { padding, bearing: 0, pitch: 0, duration })
 }
 
-function showView(map: mapboxgl.Map, view: MapViewProps) {
+function showView(map: mapboxgl.Map, view: FrameProps) {
   const source = map.getSource('activeRoute') as GeoJSONSource
   source.setData(view.started ? view.segment : NO_SEGMENT)
   frameView(map, view, view.started ? EASE_DURATION_MS : EASE_DURATION_MS / 2)
@@ -159,26 +163,30 @@ function showStopTitles(
   }
 
   map.on('mousemove', 'points', (event) => {
-    const feature = event.features?.[0]
-    const title = feature?.properties?.title as string | undefined
-    if (!feature || !title || title === hovered) return
-    hovered = title
-    position = (feature.geometry as GeoJSON.Point).coordinates as [
-      number,
-      number,
-    ]
+    const stop = stopUnder(event.features)
+    if (!stop || stop.title === hovered) return
+    hovered = stop.title
+    position = stop.position as [number, number]
     wrapper.setAttribute('data-over-stop', '')
-    tooltip.show(title, flag)
+    tooltip.show(stop.title, flag)
   })
   map.on('mouseleave', 'points', hide)
   map.on('movestart', hide)
 }
 
-function MapView({ stop, segment, started, covered }: MapViewProps) {
+function MapView({
+  stop,
+  segment,
+  started,
+  covered,
+  onSelectStop,
+}: MapViewProps) {
   const wrapperRef = useRef<HTMLDivElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<mapboxgl.Map | null>(null)
-  const latestRef = useRef<MapViewProps>({ stop, segment, started, covered })
+  const latestRef = useRef<FrameProps>({ stop, segment, started, covered })
+  // The map's click listener is added once, so it reads the latest handler from here.
+  const onSelectStopRef = useRef(onSelectStop)
   const { tooltip, show, hide } = useStopTooltip()
 
   useEffect(() => {
@@ -217,6 +225,10 @@ function MapView({ stop, segment, started, covered }: MapViewProps) {
       mapRef.current = map
       if (wrapperRef.current)
         showStopTitles(map, { show, hide }, wrapperRef.current)
+      map.on('click', 'points', (event) => {
+        const picked = stopUnder(event.features)
+        if (picked) onSelectStopRef.current(picked.index)
+      })
       if (animate)
         stopDrawing = drawRoute(map.getSource('route') as GeoJSONSource)
 
@@ -252,6 +264,10 @@ function MapView({ stop, segment, started, covered }: MapViewProps) {
     if (!map) return
     showView(map, { stop, segment, started, covered })
   }, [stop, segment, started, covered])
+
+  useEffect(() => {
+    onSelectStopRef.current = onSelectStop
+  }, [onSelectStop])
 
   if (!MAPBOX_TOKEN) {
     return (

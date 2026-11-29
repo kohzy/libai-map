@@ -42,6 +42,7 @@ export function journeyReducer(
     case 'openStop':
       return {
         ...state,
+        tab: 'journey',
         view: 'stop',
         index: action.index,
         started: true,
