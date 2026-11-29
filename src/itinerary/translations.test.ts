@@ -8,6 +8,7 @@ import {
   linesInGroup,
   translationsOf,
 } from './translations'
+import type { Translation } from './translations'
 
 const stopByZhTitle = (title: string) =>
   stops.find((s) => s.properties['poem-notable-title-zh-cn'] === title)
@@ -72,7 +73,9 @@ describe('translations.json', () => {
   })
 
   it('keys each poem by a Chinese title in the stops data, one English line per Chinese line', () => {
-    for (const [title, list] of Object.entries(alternates)) {
+    for (const [title, list] of Object.entries(
+      alternates as Record<string, Translation[]>
+    )) {
       const stop = stopByZhTitle(title)
       expect(stop, title).toBeTruthy()
       const zh = stop!.properties['poem-notable-zh-cn'] ?? []
