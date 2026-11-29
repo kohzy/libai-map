@@ -125,7 +125,7 @@ flowchart TB
   4. Document `translations.json` in `src/data/README.md`: what it holds, the key, the fields, and that alternates are not from the book.
 - **Patterns to follow:** `src/itinerary/poems.ts` (`LINE_GROUPS`, `stopNumber`), JSON import style in `src/itinerary/index.ts`.
 - **Test scenarios:**
-  - Stop 14 returns four translations: Ha Jin, Xu Yuanchong, Shigeyoshi Obata ("The Moon Shines Everywhere"), Shigeyoshi Obata ("On a Quiet Night"), in that order, each with four lines.
+  - Stop 14 returns four translations: Ha Jin, Xu Yuanchong, W. J. B. Fletcher ("The Moon Shines Everywhere"), Shigeyoshi Obata ("On a Quiet Night"), in that order, each with four lines.
   - Stop 15 (赠孟浩然) returns only Ha Jin, with its title, lines and the Ha Jin source string.
   - Ha Jin's English grouping on stop 33 matches the existing `LINE_GROUPS` row; an alternate on stop 14 pairs English line 3 with Chinese line 3.
   - Every entry in `translations.json` is keyed by a Chinese title that exists in `libai-stop.json`, and every alternate has exactly as many English lines as its poem has Chinese lines.

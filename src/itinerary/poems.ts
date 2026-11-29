@@ -37,7 +37,7 @@ export function poemStops(): number[] {
 }
 
 export function poemInfo(stop: Stop): string {
-  return `${stop.properties.year} AD at ${placeName(stop)}}`
+  return `${stop.properties.year} AD at ${placeName(stop)}`
 }
 
 export function groupOf(stop: Stop, lang: PoemLanguage, line: number): number {
