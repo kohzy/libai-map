@@ -24,9 +24,7 @@ const EASE_DURATION_MS = 5000
 const ROUTE_PADDING = 64
 const SEGMENT_MAX_ZOOM = 9
 const INTRO_DURATION_MS = 2500
-// How long the dashes take to move one full dash and gap.
 const FLOW_PERIOD_MS = 1200
-const FLOWING_LAYERS = ['route', 'activeRoute']
 // The embassy-15 flag drawn at icon-size 1.5.
 const FLAG_SIZE_PX = 22
 const JOURNEY_COUNTRIES = ['CN', 'KG']
@@ -87,6 +85,10 @@ const layers: AnyLayer[] = [
     },
   },
 ]
+
+const FLOWING_LAYERS = layers
+  .filter((layer) => layer.type === 'line')
+  .map((layer) => layer.id)
 
 type MapViewProps = {
   stop: Stop
